@@ -1,13 +1,15 @@
 #include "../include/houseEvent.h"
 #include <math.h>
 
-#define EXPLORATION_TIME 8.0f
+#define EXPLORATION_TIME 15.0f
 #define DIZZY_TIME 5.0f
-#define BLINK_TIME 6.0f
+#define BLINK_TIME 7.0f
 #define UNCONSCIOUS_TIME 3.0f
 #define DIZZY_INTESITY 0.045f
 #define DIZZY_SPEED 3.0f
-#define FALL_DISTANCE 0.55f
+#define FALL_DISTANCE -0.9f
+#define FALL_BACK_ANGLE 90.0f
+#define FALL_LOCK_UP 0.85f
 
 static float blinkPulse(float time, float start, float closeTime, float openTime){
     if(time < start) return 0.0f;
@@ -79,12 +81,19 @@ bool updateHouseEvent(HouseEvent *event, GameCamera *camera){
             progress = 1.0f;
         }
         float fall = progress * progress * (3.0f - 2.0f * progress);
-        float drop = 0.55f * fall;
+        float angle = FALL_BACK_ANGLE * DEG2RAD * fall;
+        //float drop = 0.55f * fall;
 
-        camera->camera.target = event->origianlTarget;
+        Vector3 direction = Vector3Subtract(event->origianlTarget, event->originalPosition);
+        direction = Vector3Normalize(direction);
+
+        Vector3 rotated = { direction.x, direction.y + FALL_LOCK_UP * fall, direction.z};
+        rotated = Vector3Normalize(rotated);
+
+        camera->camera.target = Vector3Add(camera->camera.position, rotated);
         camera->camera.position = event->originalPosition;
-        camera->camera.position.y -= drop;
-        camera->camera.target.y -= drop;
+        camera->camera.position.y -= FALL_DISTANCE * fall;
+        camera->camera.target.y -=  FALL_DISTANCE * fall;
 
         if(event->timer >= UNCONSCIOUS_TIME){
             event->timer = 0.0f;
@@ -110,9 +119,9 @@ void drawHouseEvent(HouseEvent *event){
         /* code */
         break;
     case HOUSE_EVENT_BLINKING: {
-        float a1 = blinkPulse(event->timer, 0.50f, 0.20f, 0.35f);
-        float a2 = blinkPulse(event->timer, 2.00f, 0.30f, 0.45f);
-        float a3 = blinkPulse(event->timer, 3.80f, 0.50f, 0.0f);
+        float a1 = blinkPulse(event->timer, 0.80f, 0.35f, 0.50f);
+        float a2 = blinkPulse(event->timer, 2.80f, 0.45f, 0.65f);
+        float a3 = blinkPulse(event->timer, 4.80f, 0.70f, 0.0f);
 
         float pulse = fmaxf(a1, fmaxf(a2, a3));
 
