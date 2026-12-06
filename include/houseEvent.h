@@ -26,5 +26,5 @@ void startHouseEvent(HouseEvent *event, GameCamera *camera);
 void drawHouseEvent(HouseEvent *event);
 bool updateHouseEvent(HouseEvent *event, GameCamera *camera);
 bool houseEventLocks(HouseEvent *event);
-
+void finihHouseEvent(HouseEvent *event);
 #endif
