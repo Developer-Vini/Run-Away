@@ -137,3 +137,6 @@ void drawHouseEvent(HouseEvent *event){
     }
 }
 
+bool houseEventLocks(HouseEvent *event){
+    return event->state == HOUSE_EVENT_DIZZY || event->state == HOUSE_EVENT_BLINKING || event->state == HOUSE_EVENT_UNCONSCIOUS || event->state == HOUSE_EVENT_WAITING_DIMENSTION;
+}
