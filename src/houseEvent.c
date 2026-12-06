@@ -136,3 +136,4 @@ void drawHouseEvent(HouseEvent *event){
         DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), (Color){0, 0, 0, (unsigned char)alpha});
     }
 }
+
