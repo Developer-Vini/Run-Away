@@ -31,7 +31,6 @@ void startHouseEvent(HouseEvent *event, GameCamera *camera){
     event->originalPosition = camera->camera.position;
     event->origianlTarget = camera->camera.target;
 }
-
 bool updateHouseEvent(HouseEvent *event, GameCamera *camera){
     if(event->state == HOUSE_EVENT_IDLE || event->state == HOUSE_EVENT_FINISHED){
         return false;

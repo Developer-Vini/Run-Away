@@ -23,6 +23,7 @@ typedef struct {
 } HouseEvent;
 
 void startHouseEvent(HouseEvent *event, GameCamera *camera);
+void drawHouseEvent(HouseEvent *event);
 bool updateHouseEvent(HouseEvent *event, GameCamera *camera);
 
 #endif
