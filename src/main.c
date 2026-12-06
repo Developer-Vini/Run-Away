@@ -248,6 +248,7 @@ int main(void){
         EndDrawing();
     }
 
+
     unloadWeapon(&weapon);
     unloadWorld();
     unloadTerrainShader();

@@ -1,9 +1,13 @@
 #include "../include/houseEvent.h"
 #include <math.h>
 
-#define EXPLORATION_TIME 5.0f
-#define DIZZY_TIME 2.5f
-#define BLINK_TIME 2.2f
+#define EXPLORATION_TIME 8.0f
+#define DIZZY_TIME 5.0f
+#define BLINK_TIME 6.0f
+#define UNCONSCIOUS_TIME 3.0f
+#define DIZZY_INTESITY 0.045f
+#define DIZZY_SPEED 3.0f
+#define FALL_DISTANCE 0.55f
 
 static float blinkPulse(float time, float start, float closeTime, float openTime){
     if(time < start) return 0.0f;
@@ -52,8 +56,8 @@ bool updateHouseEvent(HouseEvent *event, GameCamera *camera){
     break;
         
     case HOUSE_EVENT_DIZZY:
-        camera->camera.target.x = event->origianlTarget.x + sinf(event->timer * 5.0f) * 0.045f;
-        camera->camera.target.y = event->origianlTarget.y + sinf(event->timer * 3.5f) * 0.035f;
+        camera->camera.target.x = event->origianlTarget.x + sinf(event->timer * DIZZY_SPEED) * DIZZY_INTESITY;
+        camera->camera.target.y = event->origianlTarget.y + sinf(event->timer * DIZZY_SPEED * 0.7f) * (DIZZY_INTESITY * 0.7f);
         
         if(event->timer >= DIZZY_TIME){
             event->timer = 0.0f;
@@ -69,7 +73,7 @@ bool updateHouseEvent(HouseEvent *event, GameCamera *camera){
             }
     break;
     case HOUSE_EVENT_UNCONSCIOUS: {
-        float progress =  event->timer / 1.5f;
+        float progress =  event->timer / UNCONSCIOUS_TIME;
 
         if(progress > 1.0f){
             progress = 1.0f;
@@ -82,7 +86,7 @@ bool updateHouseEvent(HouseEvent *event, GameCamera *camera){
         camera->camera.position.y -= drop;
         camera->camera.target.y -= drop;
 
-        if(event->timer >= 1.5f){
+        if(event->timer >= UNCONSCIOUS_TIME){
             event->timer = 0.0f;
             event->state = HOUSE_EVENT_WAITING_DIMENSTION;
 
@@ -106,9 +110,9 @@ void drawHouseEvent(HouseEvent *event){
         /* code */
         break;
     case HOUSE_EVENT_BLINKING: {
-        float a1 = blinkPulse(event->timer, 0.20f, 0.10f, 0.16f);
-        float a2 = blinkPulse(event->timer, 0.85f, 0.12f, 0.20f);
-        float a3 = blinkPulse(event->timer, 1.55f, 0.22f, 0.0f);
+        float a1 = blinkPulse(event->timer, 0.50f, 0.20f, 0.35f);
+        float a2 = blinkPulse(event->timer, 2.00f, 0.30f, 0.45f);
+        float a3 = blinkPulse(event->timer, 3.80f, 0.50f, 0.0f);
 
         float pulse = fmaxf(a1, fmaxf(a2, a3));
 
@@ -117,7 +121,7 @@ void drawHouseEvent(HouseEvent *event){
         break;
     }
     case HOUSE_EVENT_UNCONSCIOUS:
-        alpha = (event->timer / 1.5f) * 255.0f;
+        alpha = (event->timer / UNCONSCIOUS_TIME) * 255.0f;
         break;
     case HOUSE_EVENT_WAITING_DIMENSTION:
         alpha = 255.0f;
