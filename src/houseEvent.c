@@ -94,5 +94,45 @@ bool updateHouseEvent(HouseEvent *event, GameCamera *camera){
     default:
         break;
     }
-    return false;
+    return false;   
+}
+
+void drawHouseEvent(HouseEvent *event){
+    float alpha = 0.0f;
+
+    switch (event->state){
+    case HOUSE_EVENT_DIZZY:
+        alpha = 35.0f + sinf(event->timer * 6.0f) * 15.0f;
+        /* code */
+        break;
+    case HOUSE_EVENT_BLINKING: {
+        float a1 = blinkPulse(event->timer, 0.20f, 0.10f, 0.16f);
+        float a2 = blinkPulse(event->timer, 0.85f, 0.12f, 0.20f);
+        float a3 = blinkPulse(event->timer, 1.55f, 0.22f, 0.0f);
+
+        float pulse = fmaxf(a1, fmaxf(a2, a3));
+
+        alpha = pulse * 255.0f;
+        
+        break;
+    }
+    case HOUSE_EVENT_UNCONSCIOUS:
+        alpha = (event->timer / 1.5f) * 255.0f;
+        break;
+    case HOUSE_EVENT_WAITING_DIMENSTION:
+        alpha = 255.0f;
+        break;
+    default:
+        break;
+    }
+
+    if(alpha > 255.0f){
+        alpha = 255.0f;
+    }
+    if(alpha < 0.0f){
+        alpha = 0.0f;
+    }
+    if(alpha > 0.0f){
+        DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), (Color){0, 0, 0, (unsigned char)alpha});
+    }
 }
