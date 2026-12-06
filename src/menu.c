@@ -4,12 +4,12 @@
 // #define BUTTON_WIDTH 300.0f
 // #define BUTTON_HEIGHT 60.0f
 // #define BUTTON_SPACING 20.0f
-#define BUTTON_COUNT 3
+#define BUTTON_COUNT 2
 
 static Texture2D menuBackground;
 static bool menuLoaded = false;
 
-static const char *buttonLabels[BUTTON_COUNT] = { "Play","Settings", "Exit" };
+static const char *buttonLabels[BUTTON_COUNT] = { "Play","Exit" };
 
 static Rectangle getButton(int index){
     int W = GetScreenWidth();
