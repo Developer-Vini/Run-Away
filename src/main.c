@@ -11,6 +11,7 @@
 #include "../include/darkness.h"
 #include "../include/floor.h"
 #include "../include/houseW.h"
+#include "../include/houseEvent.h"
 #include <stdio.h>
 
 typedef enum {
@@ -71,7 +72,7 @@ int main(void){
     SetTargetFPS(60);
 
     Door door = {0};
-
+    HouseEvent houseEvent = {0};
     static Floor houseFloor;
     Model house = LoadModel("assets/3Dmodels/free_abandoned_apartment.glb");
     Vector3 housePosition = {0.0f, 0.0f, -15.0f};
@@ -147,13 +148,24 @@ int main(void){
             EndDrawing();
             if(finished){
                 gameState = GAME_STATE_PLAIYING;
+
+                if(houseWorldActive){
+                    startHouseEvent(&houseEvent, &camera);
+                }
             }
 
             continue;
         }
 
-        updateCamera(&camera);
-        if(houseWorldActive){
+        bool eventLock = houseEventLocks(&houseEvent);
+        if(!eventLock) {
+            updateCamera(&camera);
+        }
+        bool requestDimesionChange = updateHouseEvent(&houseEvent, &camera);
+        if(requestDimesionChange){
+            changeDimension();
+        }
+        if(houseWorldActive && !eventLock){
             keepPlayerOutWalls(&camera);
         }
         if(!houseWorldActive){
@@ -162,6 +174,13 @@ int main(void){
         updateDimension();
         if(didDimensionJustChanged()){
             resetWorld();
+
+            if(getCurrentDimension() == INFECTED_DIMENSION){
+                houseWorldActive = false;
+                houseVisible = false;
+                finihHouseEvent(&houseEvent);
+            }
+
             Vector3 spaw = (getCurrentDimension() == INFECTED_DIMENSION) ? (Vector3){0.0f, 1.7f, 0.0f} : (Vector3){0.0f, 1.7f, -26.0f};
             camera.camera.position = spaw;
             camera.camera.target = (Vector3){
@@ -225,6 +244,7 @@ int main(void){
                     DrawText(door.isUnlocked ? "[F] Open" : "Locked", 20, 60, 23, YELLOW);
                 }
                 drawDimensionTransition();
+                drawHouseEvent(&houseEvent);
         EndDrawing();
     }
 
