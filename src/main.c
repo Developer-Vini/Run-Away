@@ -217,7 +217,7 @@ int main(void){
 
         bool dFire = updateWeaponFiring(&weapon);
         (void)dFire;
-
+        bool moving = IsKeyDown(KEY_W) || IsKeyDown(KEY_A) || IsKeyDown(KEY_S) || IsKeyDown(KEY_D);
         BeginDrawing();
             ClearBackground((Color){10, 14, 17, 255});
             initCamera(&camera);
@@ -234,7 +234,7 @@ int main(void){
             drawWeapon(&weapon, camera.camera);
             finishCamera();
                 if(weapon.hasWeapon){
-                    drawCrosshair();
+                    drawCrosshair(moving, dFire);
                 }
                 if(houseWorldActive){
                     drawDarkness();

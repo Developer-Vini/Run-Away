@@ -16,7 +16,7 @@ void drawCrosshair(bool moving, bool shoting){
         recoil = 9.0f;
     }
 
-    recoil += (0.0f - recoil) * deltaTime * 2.0f;
+    recoil += (0.0f - recoil) * deltaTime * 8.0f;
 
     int centerX = GetScreenWidth() / 2;
     int centerY = GetScreenHeight() / 2;
@@ -25,8 +25,8 @@ void drawCrosshair(bool moving, bool shoting){
 
     Color color = WHITE;
 
-    DrawLine(centerX, centerY - gap, centerX, centerY - gap, color);
-    DrawLine(centerX, centerY + gap, centerX, centerY + gap, color);
-    DrawLine(centerX - gap, centerY, centerX - gap, centerY, color);
-    DrawLine(centerX + gap, centerY, centerX  + gap, centerY, color);
+    DrawLine(centerX, centerY - gap - 6, centerX, centerY - gap, color);
+    DrawLine(centerX, centerY + gap, centerX, centerY + gap + 6, color);
+    DrawLine(centerX - gap - 6, centerY, centerX - gap, centerY, color);
+    DrawLine(centerX + gap, centerY, centerX  + gap + 6, centerY, color);
 }
