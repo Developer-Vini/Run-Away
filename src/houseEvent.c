@@ -172,5 +172,3 @@ void finihHouseEvent(HouseEvent *event, Weapon *weapon){
     weapon->offsetFromCamera = event->originalWeaponOffset;
     weapon->correctionAngles = event->originalWeaponAngles;
 }
-
-// 
