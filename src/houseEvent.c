@@ -31,13 +31,18 @@ static float blinkPulse(float time, float start, float closeTime, float openTime
 
     return 0.0f;
 }
-void startHouseEvent(HouseEvent *event, GameCamera *camera){
+void startHouseEvent(HouseEvent *event, GameCamera *camera, Weapon *weapon){
     event->state = HOUSE_EVENT_EPLORING;
     event->timer = 0.0f;
 
     event->originalPosition = camera->camera.position;
     event->origianlTarget = camera->camera.target;
+
+    event->originalWeaponAngles = weapon->correctionAngles;
+    event->originalWeaponOffset = weapon->offsetFromCamera;
 }
+
+
 bool updateHouseEvent(HouseEvent *event, GameCamera *camera){
     if(event->state == HOUSE_EVENT_IDLE || event->state == HOUSE_EVENT_FINISHED){
         return false;
