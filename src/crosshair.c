@@ -1,14 +1,32 @@
 #include  "../include/crosshair.h"
 #include "../include/raylib.h"
 
-void drawCrosshair(void){
+void drawCrosshair(bool moving, bool shoting){
+
+    static float spread = 0.0f;
+    static float recoil = 0.0f;
+
+    float deltaTime = GetFrameTime();
+
+    float targetSpread = moving ? 5.0f : 0.0f;
+
+    spread += (targetSpread - spread) * deltaTime * 10.0f;
+
+    if(shoting){
+        recoil = 9.0f;
+    }
+
+    recoil += (0.0f - recoil) * deltaTime * 2.0f;
+
     int centerX = GetScreenWidth() / 2;
     int centerY = GetScreenHeight() / 2;
 
+    int gap = 4 + (int)(spread + recoil);
+
     Color color = WHITE;
 
-    DrawLine(centerX, centerY - 10, centerX, centerY - 4, color);
-    DrawLine(centerX, centerY + 4, centerX, centerY + 10, color);
-    DrawLine(centerX - 10, centerY, centerX - 4, centerY, color);
-    DrawLine(centerX + 4, centerY, centerX  + 10, centerY, color);
+    DrawLine(centerX, centerY - gap, centerX, centerY - gap, color);
+    DrawLine(centerX, centerY + gap, centerX, centerY + gap, color);
+    DrawLine(centerX - gap, centerY, centerX - gap, centerY, color);
+    DrawLine(centerX + gap, centerY, centerX  + gap, centerY, color);
 }
