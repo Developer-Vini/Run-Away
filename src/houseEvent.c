@@ -8,7 +8,7 @@
 #define UNCONSCIOUS_TIME 3.0f
 #define DIZZY_INTESITY 0.045f
 #define DIZZY_SPEED 3.0f
-#define FALL_DISTANCE -0.9f
+#define FALL_DISTANCE 0.9f
 #define FALL_BACK_ANGLE 90.0f
 #define FALL_LOCK_UP 0.85f
 
@@ -43,7 +43,7 @@ void startHouseEvent(HouseEvent *event, GameCamera *camera, Weapon *weapon){
 }
 
 
-bool updateHouseEvent(HouseEvent *event, GameCamera *camera){
+bool updateHouseEvent(HouseEvent *event, GameCamera *camera, Weapon *weapon){
     if(event->state == HOUSE_EVENT_IDLE || event->state == HOUSE_EVENT_FINISHED){
         return false;
     }
@@ -87,8 +87,6 @@ bool updateHouseEvent(HouseEvent *event, GameCamera *camera){
             progress = 1.0f;
         }
         float fall = progress * progress * (3.0f - 2.0f * progress);
-        float angle = FALL_BACK_ANGLE * DEG2RAD * fall;
-        //float drop = 0.55f * fall;
 
         Vector3 direction = Vector3Subtract(event->origianlTarget, event->originalPosition);
         direction = Vector3Normalize(direction);
@@ -96,10 +94,18 @@ bool updateHouseEvent(HouseEvent *event, GameCamera *camera){
         Vector3 rotated = { direction.x, direction.y + FALL_LOCK_UP * fall, direction.z};
         rotated = Vector3Normalize(rotated);
 
-        camera->camera.target = Vector3Add(camera->camera.position, rotated);
+        camera->camera.target = event->origianlTarget;
         camera->camera.position = event->originalPosition;
         camera->camera.position.y -= FALL_DISTANCE * fall;
         camera->camera.target.y -=  FALL_DISTANCE * fall;
+
+        weapon->offsetFromCamera.x = event->originalWeaponOffset.x + 0.55f * fall;
+        weapon->offsetFromCamera.y = event->originalWeaponOffset.y - 0.35f * fall;
+        weapon->offsetFromCamera.z = event->originalWeaponOffset.z - 0.12f * fall;
+
+        weapon->correctionAngles.y = event->originalWeaponAngles.y;
+        weapon->correctionAngles.z = event->originalWeaponAngles.z + 70.0f * fall;
+        weapon->correctionAngles.x = event->originalWeaponAngles.x;
 
         if(event->timer >= UNCONSCIOUS_TIME){
             event->timer = 0.0f;
@@ -159,7 +165,12 @@ void drawHouseEvent(HouseEvent *event){
 bool houseEventLocks(HouseEvent *event){
     return event->state == HOUSE_EVENT_DIZZY || event->state == HOUSE_EVENT_BLINKING || event->state == HOUSE_EVENT_UNCONSCIOUS || event->state == HOUSE_EVENT_WAITING_DIMENSTION;
 }
-void finihHouseEvent(HouseEvent *event){
+void finihHouseEvent(HouseEvent *event, Weapon *weapon){
     event->state = HOUSE_EVENT_FINISHED;
     event->timer = 0.0f;
+
+    weapon->offsetFromCamera = event->originalWeaponOffset;
+    weapon->correctionAngles = event->originalWeaponAngles;
 }
+
+// 

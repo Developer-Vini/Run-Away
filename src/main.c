@@ -150,7 +150,7 @@ int main(void){
                 gameState = GAME_STATE_PLAIYING;
 
                 if(houseWorldActive){
-                    startHouseEvent(&houseEvent, &camera);
+                    startHouseEvent(&houseEvent, &camera, &weapon);
                 }
             }
 
@@ -161,7 +161,7 @@ int main(void){
         if(!eventLock) {
             updateCamera(&camera);
         }
-        bool requestDimesionChange = updateHouseEvent(&houseEvent, &camera);
+        bool requestDimesionChange = updateHouseEvent(&houseEvent, &camera, &weapon);
         if(requestDimesionChange){
             changeDimension();
         }
@@ -178,7 +178,7 @@ int main(void){
             if(getCurrentDimension() == INFECTED_DIMENSION){
                 houseWorldActive = false;
                 houseVisible = false;
-                finihHouseEvent(&houseEvent);
+                finihHouseEvent(&houseEvent, &weapon);
             }
 
             Vector3 spaw = (getCurrentDimension() == INFECTED_DIMENSION) ? (Vector3){0.0f, 1.7f, 0.0f} : (Vector3){0.0f, 1.7f, -26.0f};
