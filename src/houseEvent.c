@@ -25,7 +25,7 @@ static float blinkPulse(float time, float start, float closeTime, float openTime
     elapsed -= closeTime;
 
     if(elapsed < openTime){
-        return elapsed / openTime;
+        return 1.0f - elapsed / openTime;
     }
 
     return 0.0f;
@@ -56,7 +56,7 @@ bool updateHouseEvent(HouseEvent *event, GameCamera *camera){
             event->state = HOUSE_EVENT_DIZZY;
         }
     break;
-        
+
     case HOUSE_EVENT_DIZZY:
         camera->camera.target.x = event->origianlTarget.x + sinf(event->timer * DIZZY_SPEED) * DIZZY_INTESITY;
         camera->camera.target.y = event->origianlTarget.y + sinf(event->timer * DIZZY_SPEED * 0.7f) * (DIZZY_INTESITY * 0.7f);
