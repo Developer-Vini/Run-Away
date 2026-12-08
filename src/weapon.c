@@ -17,6 +17,7 @@
 #define ROUND_PER_MINUTE 650.0f
 #define IS_AUTO true
 
+static Texture2D flashTexture = {0};
 
 static bool isReloading(const Weapon *weapon){
     return weapon->currentAnimation == ANIMATION_RELOAD_PARTIAL || weapon->currentAnimation == ANIMATION_RELOAD_EMPTY;
@@ -49,7 +50,7 @@ Weapon createWeapon(void){
     Weapon weapon = {0};
 
     weapon.model = LoadModel("assets/3Dmodels/fps_animations_vsk.glb");
-
+    // weapon.muzzleFlashModel = LoadModel("assets/3Dmodels/machine_gun_muzzle_flash_test_effect.glb");
     weapon.animations = LoadModelAnimations("assets/3Dmodels/fps_animations_vsk.glb", &weapon.animationsCount);
 
     // for(int i = 0; i < weapon.animationsCount; i++){
@@ -67,7 +68,7 @@ Weapon createWeapon(void){
             weapon.armsMeshI = i;
         }
     }
-
+    flashTexture = LoadTexture("assets/images/muzzle_01.png");
     weapon.hasWeapon = false;
 
     weapon.shader = LoadShader("assets/weapon.vs", "assets/weapon.fs");
@@ -213,6 +214,7 @@ void unloadWeapon(Weapon *weapon){
     }
     
     UnloadModel(weapon->model);
+    UnloadModel(weapon->muzzleFlashModel);
     UnloadShader(weapon->shader);
 
     UnloadSound(weapon->shotSound);
@@ -256,11 +258,7 @@ void updateWeaponAnimation(Weapon *weapon){
         playAnimation(weapon, idleOrWalk);
     }
 
-
-
-
     UpdateModelAnimation(weapon->model, weapon->animations[weapon->currentAnimation], weapon->currentFrame);
-
 }
 
 bool updateWeaponFiring(Weapon *weapon){
@@ -269,7 +267,7 @@ bool updateWeaponFiring(Weapon *weapon){
 
     if(weapon->mazzleFlashTime > 0.0f){
         weapon->mazzleFlashTime -= GetFrameTime();
-        if(weapon->mazzleFlashTime > 0.0f){
+        if(weapon->mazzleFlashTime <= 0.0f){
             weapon->mazzleFlashTime = 0.0f;
         }
     }
@@ -307,6 +305,23 @@ bool updateWeaponFiring(Weapon *weapon){
     playAnimation(weapon, ANIMATION_FIRE);
     playSound(weapon->shotSound);
     return true;
+}
+
+void drawWeaponEffects(Weapon *weapon, Camera3D camera){
+    if(!weapon->hasWeapon) return;
+    if(weapon->mazzleFlashTime <= 0.0f) return;
+
+
+    Vector3 foward = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
+    Vector3 right = Vector3Normalize(Vector3CrossProduct(foward, camera.up));
+    Vector3 up = Vector3CrossProduct(right, foward);
+
+    Vector3 muzzle = camera.position;
+    muzzle = Vector3Add(muzzle, Vector3Scale(right, 0.10f));
+    muzzle = Vector3Add(muzzle, Vector3Scale(up, -0.06f));
+    muzzle = Vector3Add(muzzle, Vector3Scale(foward, 0.80f));
+
+    DrawBillboard(camera, flashTexture, muzzle, 0.12f, WHITE);
 }
 void drawWeaponPickUp(Weapon *weapon, Vector3 position, Camera3D camera){
     if(weapon->hasWeapon) return;

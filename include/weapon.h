@@ -25,7 +25,7 @@ typedef struct {
     float fireColdown;
 
     float mazzleFlashTime;
-
+    Model muzzleFlashModel;
     Sound shotSound;
     Sound emptySound;
     Sound rechargeSound;
@@ -37,7 +37,7 @@ void drawWeapon(Weapon *weapon, Camera3D camera);
 void unloadWeapon(Weapon *weapon);
 void updateWeaponAnimation(Weapon *weapon);
 void pickUpWeapon(Weapon *weapon);
-void drawWeaponEffects(Weapon *weapon, Camera3D *camera);
+void drawWeaponEffects(Weapon *weapon, Camera3D camera);
 void drawWeaponPickUp(Weapon *weapon, Vector3 position, Camera3D camera);
 bool updateWeaponFiring(Weapon *weapon);
 

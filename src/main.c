@@ -232,7 +232,9 @@ int main(void){
                 drawFloor(houseFloor);
             }
             drawWeapon(&weapon, camera.camera);
+            drawWeaponEffects(&weapon, camera.camera);
             finishCamera();
+        
                 if(weapon.hasWeapon){
                     drawCrosshair(moving, dFire);
                 }
