@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include <stdio.h>
+#include <math.h>
 
 #define ANIMATION_IDLE 0
 #define ANIMATION_WALK 1
@@ -264,6 +265,15 @@ void updateWeaponAnimation(Weapon *weapon){
 
 bool updateWeaponFiring(Weapon *weapon){
     if(!weapon->hasWeapon) return false;
+
+
+    if(weapon->mazzleFlashTime > 0.0f){
+        weapon->mazzleFlashTime -= GetFrameTime();
+        if(weapon->mazzleFlashTime > 0.0f){
+            weapon->mazzleFlashTime = 0.0f;
+        }
+    }
+
     if(weapon->fireColdown > 0.0f){
         weapon->fireColdown -= GetFrameTime();
     }
@@ -292,12 +302,12 @@ bool updateWeaponFiring(Weapon *weapon){
     }
 
     weapon->magazineAmmo--;
+    weapon->mazzleFlashTime = 0.065f;
     weapon->fireColdown = 60.0f / ROUND_PER_MINUTE;
     playAnimation(weapon, ANIMATION_FIRE);
     playSound(weapon->shotSound);
     return true;
 }
-
 void drawWeaponPickUp(Weapon *weapon, Vector3 position, Camera3D camera){
     if(weapon->hasWeapon) return;
 
