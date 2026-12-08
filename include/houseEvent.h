@@ -20,6 +20,9 @@ typedef struct {
     float timer;
     Vector3 originalPosition;
     Vector3 origianlTarget;
+
+    Vector3 originalWeaponOffset;
+    Vector3 originalWeaponAngles;
     /* data */
 } HouseEvent;
 
