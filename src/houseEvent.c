@@ -48,7 +48,7 @@ bool updateHouseEvent(HouseEvent *event, GameCamera *camera){
     switch(event->state){
     case HOUSE_EVENT_EPLORING:
         if(event->timer >= EXPLORATION_TIME){
-            event->timer >= 0.0f;
+            event->timer = 0.0f;
 
             event->originalPosition = camera->camera.position;
             event->origianlTarget = camera->camera.target;
