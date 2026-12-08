@@ -1,7 +1,7 @@
 #ifndef CROSSHAIR_H
 #define CROSSHAIR_H
 
-void drawCrosshair(void);
+void drawCrosshair(bool moving, bool shoting);
 
 #endif
 
