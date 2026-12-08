@@ -3,6 +3,7 @@
 
 #include "raylib.h"
 #include "camera.h"
+#include "weapon.h"
 
 typedef enum{
     HOUSE_EVENT_IDLE,

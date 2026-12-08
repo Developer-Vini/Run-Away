@@ -1,6 +1,7 @@
 #include "../include/houseEvent.h"
 #include <math.h>
 
+
 #define EXPLORATION_TIME 15.0f
 #define DIZZY_TIME 5.0f
 #define BLINK_TIME 7.0f
