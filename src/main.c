@@ -12,6 +12,7 @@
 #include "../include/floor.h"
 #include "../include/houseW.h"
 #include "../include/houseEvent.h"
+#include "../include/crosshair.h"
 #include <stdio.h>
 
 typedef enum {
@@ -139,7 +140,6 @@ int main(void){
                         drawFloor(houseFloor);
                     }
                 finishCamera();
-
                 if(houseWorldActive){
                     drawDarkness();
                 }
@@ -233,6 +233,9 @@ int main(void){
             }
             drawWeapon(&weapon, camera.camera);
             finishCamera();
+                if(weapon.hasWeapon){
+                    drawCrosshair();
+                }
                 if(houseWorldActive){
                     drawDarkness();
                 }
