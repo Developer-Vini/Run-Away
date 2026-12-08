@@ -26,9 +26,9 @@ typedef struct {
     /* data */
 } HouseEvent;
 
-void startHouseEvent(HouseEvent *event, GameCamera *camera);
+void startHouseEvent(HouseEvent *event, GameCamera *camera, Weapon *weapon);
 void drawHouseEvent(HouseEvent *event);
-bool updateHouseEvent(HouseEvent *event, GameCamera *camera);
+bool updateHouseEvent(HouseEvent *event, GameCamera *camera, Weapon *weapon);
 bool houseEventLocks(HouseEvent *event);
-void finihHouseEvent(HouseEvent *event);
+void finihHouseEvent(HouseEvent *event, Weapon *weapon); 
 #endif
