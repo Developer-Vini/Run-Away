@@ -23,4 +23,6 @@ typedef struct{
     bool active;
 } Enemy;
 
+Enemy createEnemy(Vector3 position);
+
 #endif
