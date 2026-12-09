@@ -19,6 +19,10 @@ typedef struct{
     Vector3 position;
     ModelAnimation *animations;
     float rotate;
+    EnemyAnimation currentAnimation;
+    float currentFrame;
+    float animationSpeed;
+    int animationsCount;
     float scale;  
     bool active;
 } Enemy;

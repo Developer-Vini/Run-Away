@@ -1,0 +1,32 @@
+#include "../include/enemy.h"
+
+#define ENEMY_MODEL_PATH "assets/3Dmodels/zombie-walker.glb"
+
+Enemy createEnemy(Vector3 position){
+    Enemy enemy = {0};
+    
+    enemy.model = LoadModel(ENEMY_MODEL_PATH);
+    enemy.animations = LoadModelAnimations(ENEMY_MODEL_PATH, &enemy.animationsCount);
+
+    enemy.position = position;
+    enemy.rotate = 180.0f;
+    enemy.scale = 1.0f;
+    enemy.active = true;
+    enemy.currentAnimation = ENEMY_IDLE;
+    enemy.currentFrame = 0.0f;
+    enemy.animationSpeed = 30.0f;
+    
+    if(enemy.model.meshCount == 0 || enemy.animationsCount == 0){
+        TraceLog(LOG_ERROR, "falha ao carregar o modelo");
+        enemy.active = true;
+        return enemy;
+    }
+
+    TraceLog(LOG_INFO, "zumbinzin carregado: %d animacao", enemy.animationsCount);
+
+    for(int i = 0; i < enemy.animationsCount; i++){
+        TraceLog(LOG_INFO, "animacao %d: %s Z frames: %d", i, enemy.animations[i].name, enemy.animations[i].keyframeCount);
+    }
+
+    return enemy;
+}
