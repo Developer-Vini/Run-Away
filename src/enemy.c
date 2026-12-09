@@ -30,3 +30,11 @@ Enemy createEnemy(Vector3 position){
 
     return enemy;
 }
+
+void playEnemyAnimation(Enemy *enemy, EnemyAnimation animation){
+    if(!enemy->active) return;
+    if(animation < 0 || animation >= enemy->animationsCount) return;
+
+    enemy->currentAnimation = animation;
+    enemy->currentFrame = 0.0f;
+}
