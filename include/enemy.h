@@ -14,4 +14,13 @@ typedef enum {
     ENEMY_SCREAM
 } EnemyAnimation;
 
+typedef struct{
+    Model model;
+    Vector3 position;
+    ModelAnimation *animations;
+    float rotate;
+    float scale;  
+    bool active;
+} Enemy;
+
 #endif
