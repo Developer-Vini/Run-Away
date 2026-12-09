@@ -28,5 +28,6 @@ typedef struct{
 } Enemy;
 
 Enemy createEnemy(Vector3 position);
+void playEnemyAnimation(Enemy *enemy, EnemyAnimation animation);
 
 #endif
