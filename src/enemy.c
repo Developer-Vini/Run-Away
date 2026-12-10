@@ -50,3 +50,11 @@ void updateEnemy(Enemy *enemy){
     }
     UpdateModelAnimation(enemy->model, animation, (int)enemy->currentFrame);
 }
+
+void drawEnemy(Enemy *enemy){
+    if(!enemy->active) return;
+
+    Vector3 axis = {0.0f, 1.0f, 0.0f};
+    Vector3 scale = {enemy->scale, enemy->scale, enemy->scale};
+    DrawModelEx(enemy->model, enemy->position, axis, enemy->rotate, scale, WHITE);
+}
