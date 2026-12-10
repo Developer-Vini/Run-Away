@@ -38,3 +38,15 @@ void playEnemyAnimation(Enemy *enemy, EnemyAnimation animation){
     enemy->currentAnimation = animation;
     enemy->currentFrame = 0.0f;
 }
+
+void updateEnemy(Enemy *enemy){
+    if(!enemy->active) return;
+
+    ModelAnimation animation = enemy->animations[enemy->currentAnimation];
+    enemy->currentFrame += GetFrameTime() * enemy->animationSpeed;
+
+    if(enemy->currentFrame >= animation.keyframeCount){
+        enemy->currentFrame = 0.0f;
+    }
+    UpdateModelAnimation(enemy->model, animation, (int)enemy->currentFrame);
+}
