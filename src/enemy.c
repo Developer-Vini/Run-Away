@@ -1,5 +1,5 @@
 #include "../include/enemy.h"
-
+#include <stddef.h>
 #define ENEMY_MODEL_PATH "assets/3Dmodels/zombie-walker.glb"
 
 Enemy createEnemy(Vector3 position){
@@ -57,4 +57,12 @@ void drawEnemy(Enemy *enemy){
     Vector3 axis = {0.0f, 1.0f, 0.0f};
     Vector3 scale = {enemy->scale, enemy->scale, enemy->scale};
     DrawModelEx(enemy->model, enemy->position, axis, enemy->rotate, scale, WHITE);
+}
+void unloadModel(Enemy *enemy){
+    if(enemy->animations != NULL){
+        UnloadModelAnimations(enemy->animations, enemy->animationsCount);
+    }
+    if(enemy->model.meshes != NULL){
+        UnloadModel(enemy->model);
+    }
 }
