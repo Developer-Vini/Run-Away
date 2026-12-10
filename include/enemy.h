@@ -25,7 +25,9 @@ typedef struct{
     int animationsCount;
     float scale;  
     bool active;
+    bool loopAnimation;
 } Enemy;
+
 
 Enemy createEnemy(Vector3 position);
 void playEnemyAnimation(Enemy *enemy, EnemyAnimation animation);
