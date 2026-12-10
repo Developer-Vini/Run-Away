@@ -15,7 +15,8 @@ Enemy createEnemy(Vector3 position){
     enemy.currentAnimation = ENEMY_IDLE;
     enemy.currentFrame = 0.0f;
     enemy.animationSpeed = 30.0f;
-    
+    enemy.loopAnimation = true;
+
     if(enemy.model.meshCount == 0 || enemy.animationsCount == 0){
         TraceLog(LOG_ERROR, "falha ao carregar o modelo");
         enemy.active = true;
@@ -35,8 +36,10 @@ void playEnemyAnimation(Enemy *enemy, EnemyAnimation animation){
     if(!enemy->active) return;
     if(animation < 0 || animation >= enemy->animationsCount) return;
 
+    if(enemy->currentAnimation == animation) return;
     enemy->currentAnimation = animation;
     enemy->currentFrame = 0.0f;
+    enemy->loopAnimation = (animation == ENEMY_IDLE || animation == ENEMY_WALK || animation == ENEMY_RUN);
 }
 
 void updateEnemy(Enemy *enemy){
@@ -46,7 +49,11 @@ void updateEnemy(Enemy *enemy){
     enemy->currentFrame += GetFrameTime() * enemy->animationSpeed;
 
     if(enemy->currentFrame >= animation.keyframeCount){
-        enemy->currentFrame = 0.0f;
+        if(enemy->loopAnimation){        
+            enemy->currentFrame = 0.0f;
+        }else{
+            enemy->currentFrame = animation.keyframeCount - 1;
+        }
     }
     UpdateModelAnimation(enemy->model, animation, (int)enemy->currentFrame);
 }
