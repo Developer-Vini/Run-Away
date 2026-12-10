@@ -58,7 +58,7 @@ void drawEnemy(Enemy *enemy){
     Vector3 scale = {enemy->scale, enemy->scale, enemy->scale};
     DrawModelEx(enemy->model, enemy->position, axis, enemy->rotate, scale, WHITE);
 }
-void unloadModel(Enemy *enemy){
+void unloadEnemy(Enemy *enemy){
     if(enemy->animations != NULL){
         UnloadModelAnimations(enemy->animations, enemy->animationsCount);
     }

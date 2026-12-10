@@ -13,6 +13,7 @@
 #include "../include/houseW.h"
 #include "../include/houseEvent.h"
 #include "../include/crosshair.h"
+#include "../include/enemy.h"
 #include <stdio.h>
 
 typedef enum {
@@ -86,6 +87,8 @@ int main(void){
 
     createCamera(&camera, (Vector3){0.0f, 1.7f, 5.0f}, (Vector3){0.0f, 1.7f, 0.0f});
     initDoor(&door);
+
+    Enemy zombie = createEnemy((Vector3){0.0f, 0.0f, 5.0f});
 
     
     Cutscene cutscene = {0};
@@ -214,6 +217,7 @@ int main(void){
         }
         updateWeapon(&weapon);
         updateWeaponAnimation(&weapon);
+        updateEnemy(&zombie);
 
         bool dFire = updateWeaponFiring(&weapon);
         (void)dFire;
@@ -233,6 +237,7 @@ int main(void){
             }
             drawWeapon(&weapon, camera.camera);
             drawWeaponEffects(&weapon, camera.camera);
+            drawEnemy(&zombie);
             finishCamera();
         
                 if(weapon.hasWeapon){
@@ -253,11 +258,11 @@ int main(void){
         EndDrawing();
     }
 
-
     unloadWeapon(&weapon);
     unloadWorld();
     unloadTerrainShader();
     unloadTerrainTexture();
+    unloadEnemy(&zombie);
     unloadDarkness();
     unloadMenu();
     UnloadModel(house);
