@@ -258,10 +258,18 @@ int main(void){
             if(zombieScene == ZOMBIE_SCENE_WAKING){
                 zombieSceneTimer += deltaTime;
 
-                if(zombieSceneTimer >= 3.5f){
-                    zombieScene = ZOMBIE_SCENE_APPROACH;
+                if(zombieSceneTimer >= 2.5f){
+                    zombieScene = ZOMBIE_SCENE_REVEAL;
                     zombieSceneTimer = 0.0f;
 
+                    playEnemyAnimation(&zombie, ENEMY_IDLE);
+                }
+            }
+            else if(zombieScene == ZOMBIE_SCENE_REVEAL){
+                zombieSceneTimer += deltaTime;
+                if(zombieSceneTimer >= 0.25f){
+                    zombieScene = ZOMBIE_SCENE_APPROACH;
+                    zombieSceneTimer = 0.0f;
                     playEnemyAnimation(&zombie, ENEMY_RUN);
                 }
             }
@@ -306,9 +314,10 @@ int main(void){
             }
             drawWeapon(&weapon, camera.camera);
             drawWeaponEffects(&weapon, camera.camera);
-            if(zombieSpaw){
+            if(zombieSpaw && zombieScene != ZOMBIE_SCENE_WAKING && zombieScene != ZOMBIE_SCENE_INACTIVE){
                 drawEnemy(&zombie);
             }
+            
             finishCamera();
                 if(zombieScene == ZOMBIE_SCENE_WAKING){
                     float alpha = getEyeAlpha(zombieSceneTimer);
