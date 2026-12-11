@@ -95,6 +95,7 @@ int main(void){
     SetExitKey(KEY_NULL);
     SetTargetFPS(60);
 
+    Texture2D keyETexture = LoadTexture("assets/images/key_e.png");
     Door door = {0};
     HouseEvent houseEvent = {0};
     static Floor houseFloor;
@@ -185,7 +186,7 @@ int main(void){
             continue;
         }
 
-        bool zombieLock = zombieScene == ZOMBIE_SCENE_WAKING || zombieScene == ZOMBIE_SCENE_APPROACH || zombieScene == ZOMBIE_SCENE_ATTACK;
+        bool zombieLock = zombieScene == ZOMBIE_SCENE_WAKING || zombieScene == ZOMBIE_SCENE_QTE || zombieScene == ZOMBIE_SCENE_APPROACH || zombieScene == ZOMBIE_SCENE_ATTACK;
         bool eventLock = houseEventLocks(&houseEvent);
         if(!eventLock && !zombieLock) {
             updateCamera(&camera);
@@ -284,8 +285,9 @@ int main(void){
                     zombie.position.x += direction.x * 2.5f * deltaTime;
                     zombie.position.z += direction.z * 2.5f * deltaTime;
                 }else{
-                    zombieScene = ZOMBIE_SCENE_ATTACK;
-                    playEnemyAnimation(&zombie, ENEMY_ATTACK);
+                    zombieScene = ZOMBIE_SCENE_QTE;
+                    zombieSceneTimer = 0.0f;
+                    playEnemyAnimation(&zombie, ENEMY_IDLE);
                 }
             }
             else if(zombieScene == ZOMBIE_SCENE_ATTACK){
@@ -323,8 +325,15 @@ int main(void){
                 if(zombieScene == ZOMBIE_SCENE_WAKING){
                     float alpha = getEyeAlpha(zombieSceneTimer);
                     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, alpha));
+                } 
+                if(zombieScene == ZOMBIE_SCENE_QTE){
+                    float pulse = 1.0f + sinf(GetTime() * 5.0f ) * 0.06f;
+
+                    float imageSize = 72.0f * pulse;
+                    Rectangle source = {0, 0, (float)keyETexture.width, (float)keyETexture.height};
+                    Rectangle dest = {GetScreenWidth() / 2.0f - imageSize / 2.0f, GetScreenHeight() - 240.0f/2, imageSize, imageSize};
+                    DrawTexturePro(keyETexture, source, dest, (Vector2){0,0}, 0.0f, WHITE);
                 }
-        
                 if(weapon.hasWeapon){
                     drawCrosshair(moving, dFire);
                 }
@@ -350,6 +359,7 @@ int main(void){
     if(zombieSpaw){
         unloadEnemy(&zombie);
     }
+    UnloadTexture(keyETexture);
     unloadDarkness();
     unloadMenu();
     UnloadModel(house);
