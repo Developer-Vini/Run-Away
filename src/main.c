@@ -22,6 +22,14 @@ typedef enum {
     GAME_STATE_PLAIYING
 }GameState;
 
+typedef enum {
+    ZOMBIE_SCENE_INACTIVE,
+    ZOMBIE_SCENE_WAKING,
+    ZOMBIE_SCENE_APPROACH,
+    ZOMBIE_SCENE_ATTACK,
+    ZOMBIE_SCENE_DONE
+} ZombieSceneState;
+
 static void keepPlayerOutWalls(GameCamera *gameCarema){
     float x = gameCarema->camera.position.x;
     float z = gameCarema->camera.position.z;
