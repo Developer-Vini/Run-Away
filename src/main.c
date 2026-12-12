@@ -29,7 +29,9 @@ typedef enum {
     ZOMBIE_SCENE_ATTACK,
     ZOMBIE_SCENE_DONE,
     ZOMBIE_SCENE_REVEAL,
-    ZOMBIE_SCENE_QTE
+    ZOMBIE_SCENE_QTE, 
+    ZOMBIE_SCENE_DODGE,
+    ZOMBIE_SCENE_AIM
 } ZombieSceneState;
 
 static float getEyeAlpha(float time){
