@@ -193,7 +193,7 @@ int main(void){
             continue;
         }
 
-        bool zombieLock = zombieScene == ZOMBIE_SCENE_WAKING || zombieScene == ZOMBIE_SCENE_QTE || zombieScene == ZOMBIE_SCENE_APPROACH || zombieScene == ZOMBIE_SCENE_ATTACK;
+        bool zombieLock = zombieScene == ZOMBIE_SCENE_WAKING || zombieScene == ZOMBIE_SCENE_AIM || zombieScene == ZOMBIE_SCENE_DODGE|| zombieScene == ZOMBIE_SCENE_QTE || zombieScene == ZOMBIE_SCENE_APPROACH || zombieScene == ZOMBIE_SCENE_ATTACK;
         bool eventLock = houseEventLocks(&houseEvent);
         if(!eventLock && !zombieLock) {
             updateCamera(&camera);
@@ -291,7 +291,25 @@ int main(void){
                     direction = Vector3Normalize(direction);
                     zombie.position.x += direction.x * 2.5f * deltaTime;
                     zombie.position.z += direction.z * 2.5f * deltaTime;
-                }else{
+                }else if (zombieScene == ZOMBIE_SCENE_QTE){
+                    if(IsKeyPressed(KEY_E)){
+                        zombieScene = ZOMBIE_SCENE_DODGE;
+                        zombieSceneTimer = 0.0f;
+
+                        dodgeStartPosition = camera.camera.position;
+                        dodgeStartTarget = camera.camera.target;
+                        
+                        Vector3 foward = Vector3Normalize(Vector3Subtract(camera.camera.target, camera.camera.position));
+                        Vector3 right = Vector3Normalize(Vector3CrossProduct(foward, (Vector3){0.0f, 1.0f, 0.0f}));
+
+                        dodgeEndPosition = Vector3Add(dodgeStartPosition, Vector3Scale(right, 0.85f));
+                        dodgeEndPosition.y = 1.7f;
+
+                        dodgeEndTarget = Vector3Add(dodgeStartTarget, Vector3Scale(right, 0.85f));
+                        dodgeEndTarget.y = 2.59f;
+                    }
+                }
+                else{
                     zombieScene = ZOMBIE_SCENE_QTE;
                     zombieSceneTimer = 0.0f;
                     playEnemyAnimation(&zombie, ENEMY_IDLE);
