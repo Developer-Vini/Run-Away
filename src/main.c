@@ -117,9 +117,14 @@ int main(void){
     bool zombieSpaw = false;
     ZombieSceneState zombieScene = ZOMBIE_SCENE_INACTIVE;
     float zombieSceneTimer = 0.0f;
-    
-    Cutscene cutscene = {0};
+  
+    Vector3 dodgeStartPosition = {0};
+    Vector3 dodgeStartTarget = {0};
+    Vector3 dodgeEndPosition = {0};
+    Vector3 dodgeEndTarget = {0};
+    Vector3 animStartTarget = {0};
 
+    Cutscene cutscene = {0};
     initDimension();
     GameState gameState = GAME_STATE_MENU;
     bool shouldQuit = false;
