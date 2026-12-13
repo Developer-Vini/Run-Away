@@ -14,7 +14,9 @@
 #include "../include/houseEvent.h"
 #include "../include/crosshair.h"
 #include "../include/enemy.h"
+
 #include <stdio.h>
+#include <math.h>
 
 typedef enum {
     GAME_STATE_MENU,
@@ -480,7 +482,22 @@ int main(void){
         bool moving = IsKeyDown(KEY_W) || IsKeyDown(KEY_A) || IsKeyDown(KEY_S) || IsKeyDown(KEY_D);
         BeginDrawing();
             ClearBackground((Color){10, 14, 17, 255});
-            initCamera(&camera);
+            
+            GameCamera renderCamera = camera;
+
+            Vector3 foward = Vector3Normalize(Vector3Subtract(renderCamera.camera.target, renderCamera.camera.position));
+            Vector3 right = Vector3Normalize(Vector3CrossProduct(foward, (Vector3){0, 1, 0}));
+
+            float shakeX = sinf(GetTime() * 47.0f) * cameraShake;
+            float shakeY = cosf(GetTime() * 64.0f) * cameraShake * 0.6f;
+
+            Vector3 shakeOffset = Vector3Add(Vector3Scale(right, shakeX), (Vector3){0, shakeY, 0});
+            renderCamera.camera.target = Vector3Add(renderCamera.camera.target, shakeOffset);
+            renderCamera.camera.position = Vector3Add(renderCamera.camera.position, shakeOffset);
+
+            renderCamera.camera.up = Vector3RotateByAxisAngle(renderCamera.camera.up, foward, cameraTilt * DEG2RAD);
+
+            initCamera(&renderCamera);
             if(!houseWorldActive){
                 drawWorld();
                 drawDoor(&door);
@@ -491,8 +508,8 @@ int main(void){
             if(houseWorldActive){
                 drawFloor(houseFloor);
             }
-            drawWeapon(&weapon, camera.camera);
-            drawWeaponEffects(&weapon, camera.camera);
+            drawWeapon(&weapon, renderCamera.camera);
+            drawWeaponEffects(&weapon, renderCamera.camera);
             if(zombieSpaw && zombie.active && zombieScene != ZOMBIE_SCENE_WAKING && zombieScene != ZOMBIE_SCENE_INACTIVE){
                 drawEnemy(&zombie);
             }
@@ -505,7 +522,7 @@ int main(void){
                 DrawRectangleGradientV(0, 0, GetScreenWidth(), 110, Fade(BLACK, alpha), Fade(BLACK, 0.0f));
                 DrawRectangleGradientV(0, GetScreenHeight() - 110, GetScreenWidth(), 110, Fade(BLACK, 0.0f), Fade(BLACK, alpha));
                 DrawRectangleGradientH(0, 0, 110, GetScreenHeight(), Fade(BLACK, alpha), Fade(BLACK, 0.0f));
-                DrawRectangleGradientV(GetScreenWidth() - 110, 0, 110, GetScreenHeight(), Fade(BLACK, alpha / 0.0f), Fade(BLACK, 255.0f));
+                DrawRectangleGradientH(GetScreenWidth() - 110, 0, 110, GetScreenHeight(), Fade(BLACK, alpha / 0.0f), Fade(BLACK, 255.0f));
             
             }
 
