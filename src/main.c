@@ -361,8 +361,15 @@ int main(void){
             updateEnemy(&zombie);
         }
 
-        bool dFire = updateWeaponFiring(&weapon);
-        (void)dFire;
+        bool dFire = false;
+        bool canFire = !zombieSpaw || zombieScene == ZOMBIE_SCENE_AIM || zombieScene == ZOMBIE_SCENE_DONE || zombieScene == ZOMBIE_SCENE_INACTIVE;
+        if(canFire){
+            dFire = updateWeaponFiring(&weapon);
+        }
+        if(zombieScene == ZOMBIE_SCENE_AIM && dFire){
+            zombieScene = ZOMBIE_SCENE_DONE;
+            zombie.active = false;
+        }
         bool moving = IsKeyDown(KEY_W) || IsKeyDown(KEY_A) || IsKeyDown(KEY_S) || IsKeyDown(KEY_D);
         BeginDrawing();
             ClearBackground((Color){10, 14, 17, 255});
