@@ -42,11 +42,11 @@ void playEnemyAnimation(Enemy *enemy, EnemyAnimation animation){
     enemy->loopAnimation = (animation == ENEMY_IDLE || animation == ENEMY_WALK || animation == ENEMY_RUN);
 }
 
-void updateEnemy(Enemy *enemy){
+void updateEnemyScaled(Enemy *enemy, float deltaTime){
     if(!enemy->active) return;
-
+    
     ModelAnimation animation = enemy->animations[enemy->currentAnimation];
-    enemy->currentFrame += GetFrameTime() * enemy->animationSpeed;
+    enemy->currentFrame += deltaTime * enemy->animationSpeed;
 
     if(enemy->currentFrame >= animation.keyframeCount){
         if(enemy->loopAnimation){        
@@ -56,6 +56,10 @@ void updateEnemy(Enemy *enemy){
         }
     }
     UpdateModelAnimation(enemy->model, animation, (int)enemy->currentFrame);
+}
+
+void updateEnemy(Enemy *enemy){
+    updateEnemyScaled(enemy, GetFrameTime());
 }
 
 void drawEnemy(Enemy *enemy){
