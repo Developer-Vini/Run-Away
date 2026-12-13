@@ -128,6 +128,9 @@ int main(void){
     Vector3 animStartTarget = {0};
     Vector3 animTarget = {0};
 
+    float cameraShake = 0.0f;
+    float cameraTilt = 0.0f;
+    float vStrenght = 0.0f;
     float qteTime = 0.0f;
 
     Cutscene cutscene = {0};
@@ -270,6 +273,24 @@ int main(void){
         if(zombieSpaw && zombie.active){
             float deltaTime = GetFrameTime();
 
+            float target = 0.0f;
+
+            if(zombieScene == ZOMBIE_SCENE_APPROACH){
+                target = 0.25f;
+            }
+            if(zombieScene == ZOMBIE_SCENE_STARE){
+                target = 0.45f;
+            }
+            if(zombieScene == ZOMBIE_SCENE_LUNGE || zombieScene == ZOMBIE_SCENE_QTE){
+                target = 0.75f;
+            }
+            if(zombieScene == ZOMBIE_SCENE_DODGE){
+                target = 0.65f;
+            }
+            vStrenght = Lerp(vStrenght, target, deltaTime * 2.5f);
+            cameraShake = Lerp(cameraShake, 0.0f, deltaTime * 5.0f);
+            cameraTilt = Lerp(cameraTilt, 0.0f, deltaTime * 3.0f);
+
             switch(zombieScene){
                 case ZOMBIE_SCENE_WAKING:
                     zombieSceneTimer += deltaTime;
@@ -327,6 +348,8 @@ int main(void){
                         zombie.position.z += direction.z * 5.0f * deltaTime;
                     }else{
                         zombieScene = ZOMBIE_SCENE_QTE;
+                        cameraShake = 0.12f;
+                        cameraTilt = 4.0f;
                         zombieSceneTimer = 0.0f;
                         playEnemyAnimation(&zombie, ENEMY_IDLE);
                     }
@@ -338,6 +361,9 @@ int main(void){
                     if(IsKeyPressed(KEY_E)){
                         zombieScene = ZOMBIE_SCENE_DODGE;
                         zombieSceneTimer = 0.0f;
+
+                        cameraShake = 0.08f;
+                        cameraTilt = -10.0f;
 
                         dodgeStartPosition = camera.camera.position;
                         dodgeStartTarget = camera.camera.target;
@@ -472,6 +498,17 @@ int main(void){
             }
 
             finishCamera();
+
+            if(vStrenght > 0.01f){
+                int alpha = vStrenght * 0.65f;
+            
+                DrawRectangleGradientV(0, 0, GetScreenWidth(), 110, Fade(BLACK, alpha), Fade(BLACK, 0.0f));
+                DrawRectangleGradientV(0, GetScreenHeight() - 110, GetScreenWidth(), 110, Fade(BLACK, 0.0f), Fade(BLACK, alpha));
+                DrawRectangleGradientH(0, 0, 110, GetScreenHeight(), Fade(BLACK, alpha), Fade(BLACK, 0.0f));
+                DrawRectangleGradientV(GetScreenWidth() - 110, 0, 110, GetScreenHeight(), Fade(BLACK, alpha / 0.0f), Fade(BLACK, 255.0f));
+            
+            }
+
                 if(zombieScene == ZOMBIE_SCENE_WAKING){
                     float alpha = getEyeAlpha(zombieSceneTimer);
                     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, alpha));
