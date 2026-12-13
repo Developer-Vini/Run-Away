@@ -291,7 +291,13 @@ int main(void){
                     direction = Vector3Normalize(direction);
                     zombie.position.x += direction.x * 2.5f * deltaTime;
                     zombie.position.z += direction.z * 2.5f * deltaTime;
-                }else if (zombieScene == ZOMBIE_SCENE_QTE){
+                }else{
+                    zombieScene = ZOMBIE_SCENE_QTE;
+                    zombieSceneTimer = 0.0f;
+                    playEnemyAnimation(&zombie, ENEMY_IDLE);
+                }
+            }
+                else if (zombieScene == ZOMBIE_SCENE_QTE){
                     if(IsKeyPressed(KEY_E)){
                         zombieScene = ZOMBIE_SCENE_DODGE;
                         zombieSceneTimer = 0.0f;
@@ -308,13 +314,44 @@ int main(void){
                         dodgeEndTarget = Vector3Add(dodgeStartTarget, Vector3Scale(right, 0.85f));
                         dodgeEndTarget.y = 2.59f;
                     }
+                }else if(zombieScene == ZOMBIE_SCENE_DODGE){
+                    zombieSceneTimer += deltaTime;
+                    float duration = 0.75f;
+
+                    float time = zombieSceneTimer / duration;
+
+                    if(time > 1.0f){
+                        time = 1.0f;
+                    }
+
+                    float smooth = time * time * (3.0f - 2.0f * time);
+
+                    camera.camera.position = Vector3Lerp(dodgeStartPosition, dodgeEndPosition, smooth);
+                    camera.camera.target = Vector3Lerp(dodgeStartTarget, dodgeEndTarget, smooth);
+
+                    if(time >= 1.0f){
+                        zombieScene = ZOMBIE_SCENE_AIM;
+                        zombieSceneTimer = 0.0f;
+
+                        animStartTarget = camera.camera.target;
+                    }
                 }
-                else{
-                    zombieScene = ZOMBIE_SCENE_QTE;
-                    zombieSceneTimer = 0.0f;
-                    playEnemyAnimation(&zombie, ENEMY_IDLE);
+            else if(zombieScene == ZOMBIE_SCENE_AIM){
+                zombieSceneTimer += deltaTime;
+
+                float duration = 0.45f;
+                float time = zombieSceneTimer / duration;
+
+                if(time > 1.0f){
+                    time = 1.0f;
                 }
+
+                float smooth = time * time * (3.0f - 2.0f * time);
+
+                Vector3 targetPosition = { zombie.position.x, zombie.position.y + 1.25f, zombie.position.z};
+                camera.camera.target = Vector3Lerp(animStartTarget, targetPosition, smooth);
             }
+
             else if(zombieScene == ZOMBIE_SCENE_ATTACK){
                 ModelAnimation attack = zombie.animations[ENEMY_ATTACK];
                 if(zombie.currentFrame >= attack.keyframeCount - 1){
@@ -342,7 +379,7 @@ int main(void){
             }
             drawWeapon(&weapon, camera.camera);
             drawWeaponEffects(&weapon, camera.camera);
-            if(zombieSpaw && zombieScene != ZOMBIE_SCENE_WAKING && zombieScene != ZOMBIE_SCENE_INACTIVE){
+            if(zombieSpaw && zombie.active && zombieScene != ZOMBIE_SCENE_WAKING && zombieScene != ZOMBIE_SCENE_INACTIVE){
                 drawEnemy(&zombie);
             }
             
@@ -359,8 +396,9 @@ int main(void){
                     Rectangle dest = {GetScreenWidth() / 2.0f - imageSize / 2.0f, GetScreenHeight() - 240.0f/2, imageSize, imageSize};
                     DrawTexturePro(keyETexture, source, dest, (Vector2){0,0}, 0.0f, WHITE);
                 }
-                if(weapon.hasWeapon){
+                if(weapon.hasWeapon && zombieScene != ZOMBIE_SCENE_QTE && ZOMBIE_SCENE_DODGE){
                     drawCrosshair(moving, dFire);
+
                 }
                 if(houseWorldActive){
                     drawDarkness();
