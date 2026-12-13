@@ -31,7 +31,7 @@ typedef struct{
 
 Enemy createEnemy(Vector3 position);
 void playEnemyAnimation(Enemy *enemy, EnemyAnimation animation);
-void updateEnemy(Enemy *enemy);
+void updateEnemy(Enemy *enemy, float deltaTime);
 void drawEnemy(Enemy *enemy);
 void unloadEnemy(Enemy *enemy);
 
