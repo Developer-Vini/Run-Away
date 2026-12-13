@@ -126,6 +126,9 @@ int main(void){
     Vector3 dodgeEndPosition = {0};
     Vector3 dodgeEndTarget = {0};
     Vector3 animStartTarget = {0};
+    Vector3 animTarget = {0};
+
+    float qteTime = 0.0f;
 
     Cutscene cutscene = {0};
     initDimension();
@@ -196,7 +199,7 @@ int main(void){
             continue;
         }
 
-        bool zombieLock = zombieScene == ZOMBIE_SCENE_WAKING || zombieScene == ZOMBIE_SCENE_AIM || zombieScene == ZOMBIE_SCENE_DODGE|| zombieScene == ZOMBIE_SCENE_QTE || zombieScene == ZOMBIE_SCENE_APPROACH || zombieScene == ZOMBIE_SCENE_ATTACK;
+        bool zombieLock = zombieScene == ZOMBIE_SCENE_WAKING || zombieScene == ZOMBIE_SCENE_STARE || zombieScene == ZOMBIE_SCENE_LUNGE || zombieScene == ZOMBIE_SCENE_RECOVER || zombieScene == ZOMBIE_SCENE_AIM || zombieScene == ZOMBIE_SCENE_DODGE|| zombieScene == ZOMBIE_SCENE_QTE || zombieScene == ZOMBIE_SCENE_APPROACH || zombieScene == ZOMBIE_SCENE_ATTACK;
         bool eventLock = houseEventLocks(&houseEvent);
         if(!eventLock && !zombieLock) {
             updateCamera(&camera);
@@ -267,40 +270,71 @@ int main(void){
         if(zombieSpaw && zombie.active){
             float deltaTime = GetFrameTime();
 
-            if(zombieScene == ZOMBIE_SCENE_WAKING){
-                zombieSceneTimer += deltaTime;
+            switch(zombieScene){
+                case ZOMBIE_SCENE_WAKING:
+                    zombieSceneTimer += deltaTime;
+                    if(zombieSceneTimer >= 2.5f){
+                        zombieScene = ZOMBIE_SCENE_REVEAL;
+                        zombieSceneTimer = 0.0f;
+        
+                        playEnemyAnimation(&zombie, ENEMY_IDLE);
+                    }
+                break;
+                
+                case ZOMBIE_SCENE_REVEAL:                   
+                    zombieSceneTimer += deltaTime;
+                    if(zombieSceneTimer >= 0.25f){
+                        zombieScene = ZOMBIE_SCENE_APPROACH;
+                        zombieSceneTimer = 0.0f;
+                        playEnemyAnimation(&zombie, ENEMY_RUN);
+                    }
+                break;
+                
+                case ZOMBIE_SCENE_APPROACH:
+                    Vector3 direction = Vector3Subtract(camera.camera.position, zombie.position);
+                    direction.y = 0;
+                    float distance = Vector3Length(direction);
+        
+                    if(distance > 4.0f){
+                        direction = Vector3Normalize(direction);
+                        zombie.position.x += direction.x * 2.5f * deltaTime;
+                        zombie.position.z += direction.z * 2.5f * deltaTime;
+                    }else{
+                        zombieScene = ZOMBIE_SCENE_STARE;
+                        zombieSceneTimer = 0.0f;
+                        playEnemyAnimation(&zombie, ENEMY_IDLE);
+                    }
+                break;
+                    
+                case ZOMBIE_SCENE_STARE:
+                    zombieSceneTimer += deltaTime;
 
-                if(zombieSceneTimer >= 2.5f){
-                    zombieScene = ZOMBIE_SCENE_REVEAL;
-                    zombieSceneTimer = 0.0f;
+                    if(zombieSceneTimer >= 1.4f){
+                        zombieScene = ZOMBIE_SCENE_LUNGE;
+                        zombieSceneTimer = 0.0f;
+                        playEnemyAnimation(&zombie, ENEMY_RUN);
+                    }
+                break;
 
-                    playEnemyAnimation(&zombie, ENEMY_IDLE);
+                case ZOMBIE_SCENE_LUNGE: {
+                    Vector3 direction = Vector3Subtract(camera.camera.position, zombie.position);
+                    direction.y = 0;
+                    float distance = Vector3Length(direction);
+                    
+                    if(distance > 1.7f){
+                        direction = Vector3Normalize(direction);
+                        zombie.position.x += direction.x * 5.0f * deltaTime;
+                        zombie.position.z += direction.z * 5.0f * deltaTime;
+                    }else{
+                        zombieScene = ZOMBIE_SCENE_QTE;
+                        zombieSceneTimer = 0.0f;
+                        playEnemyAnimation(&zombie, ENEMY_IDLE);
+                    }
                 }
-            }
-            else if(zombieScene == ZOMBIE_SCENE_REVEAL){
-                zombieSceneTimer += deltaTime;
-                if(zombieSceneTimer >= 0.25f){
-                    zombieScene = ZOMBIE_SCENE_APPROACH;
-                    zombieSceneTimer = 0.0f;
-                    playEnemyAnimation(&zombie, ENEMY_RUN);
-                }
-            }
-            else if(zombieScene == ZOMBIE_SCENE_APPROACH){
-                Vector3 direction = Vector3Subtract(camera.camera.position, zombie.position);
-                direction.y = 0;
-                float distance = Vector3Length(direction);
-
-                if(distance > 2.0f){
-                    direction = Vector3Normalize(direction);
-                    zombie.position.x += direction.x * 2.5f * deltaTime;
-                    zombie.position.z += direction.z * 2.5f * deltaTime;
-                }else{
-                    zombieScene = ZOMBIE_SCENE_QTE;
-                    zombieSceneTimer = 0.0f;
-                    playEnemyAnimation(&zombie, ENEMY_IDLE);
-                }
-            }
-                else if (zombieScene == ZOMBIE_SCENE_QTE){
+                break;
+            
+                case ZOMBIE_SCENE_QTE:
+                    qteTime += deltaTime;
                     if(IsKeyPressed(KEY_E)){
                         zombieScene = ZOMBIE_SCENE_DODGE;
                         zombieSceneTimer = 0.0f;
@@ -317,7 +351,9 @@ int main(void){
                         dodgeEndTarget = Vector3Add(dodgeStartTarget, Vector3Scale(right, 0.85f));
                         dodgeEndTarget.y = 2.59f;
                     }
-                }else if(zombieScene == ZOMBIE_SCENE_DODGE){
+                break;
+                
+                case ZOMBIE_SCENE_DODGE: {
                     zombieSceneTimer += deltaTime;
                     float duration = 0.75f;
 
@@ -333,34 +369,76 @@ int main(void){
                     camera.camera.target = Vector3Lerp(dodgeStartTarget, dodgeEndTarget, smooth);
 
                     if(time >= 1.0f){
+                        zombieScene = ZOMBIE_SCENE_RECOVER;
+                        zombieSceneTimer = 0.0f;
+
+                        dodgeStartPosition = camera.camera.position;
+                        dodgeStartTarget = camera.camera.target;
+                        dodgeEndPosition = camera.camera.position;
+                        dodgeEndPosition.y = 1.7f;
+                        dodgeEndTarget = camera.camera.target;
+                        dodgeEndTarget.y = 2.59f;
+
+                        //animStartTarget = camera.camera.target;
+                    }
+                }
+
+                break;
+
+                case ZOMBIE_SCENE_RECOVER: {
+                    zombieSceneTimer += deltaTime;
+
+                    float duration = 0.45;
+                    float time = zombieSceneTimer / duration;
+
+                    if(time > 1.0f){
+                        time = 1.0f;
+                    }
+
+                    float smooth = time * time * (3.0f - 2.0f * time);
+
+                    camera.camera.position = Vector3Lerp(dodgeStartPosition, dodgeEndPosition, smooth);
+                    camera.camera.target = Vector3Lerp(dodgeStartTarget, dodgeEndTarget, smooth);
+                
+                    if(time >= 1.0f){
                         zombieScene = ZOMBIE_SCENE_AIM;
                         zombieSceneTimer = 0.0f;
 
                         animStartTarget = camera.camera.target;
+
+                        animTarget = (Vector3){
+                            zombie.position.x, zombie.position.y + 1.25f, zombie.position.z};
                     }
                 }
-            else if(zombieScene == ZOMBIE_SCENE_AIM){
-                zombieSceneTimer += deltaTime;
+                break;
 
-                float duration = 0.45f;
-                float time = zombieSceneTimer / duration;
+                case ZOMBIE_SCENE_AIM: {
+                    zombieSceneTimer += deltaTime;
 
-                if(time > 1.0f){
-                    time = 1.0f;
+                    float duration = 0.55f;
+                    float time = zombieSceneTimer / duration;
+
+                    if(time > 1.0f){
+                        time = 1.0f;
+                    }
+
+                    float smooth = time * time * (3.0f - 2.0f * time);
+
+                    camera.camera.target = Vector3Lerp(animStartTarget, animTarget, smooth);
+                    
+                    if(time >= 1.0f){
+                        zombieScene = ZOMBIE_SCENE_DONE;
+                        zombieSceneTimer = 0.0f;
+                    }
+                    break;
                 }
-
-                float smooth = time * time * (3.0f - 2.0f * time);
-
-                Vector3 targetPosition = { zombie.position.x, zombie.position.y + 1.25f, zombie.position.z};
-                camera.camera.target = Vector3Lerp(animStartTarget, targetPosition, smooth);
+                
+                case ZOMBIE_SCENE_DONE:
+                case ZOMBIE_SCENE_INACTIVE:
+                case ZOMBIE_SCENE_ATTACK:
+                    break;
             }
 
-            else if(zombieScene == ZOMBIE_SCENE_ATTACK){
-                ModelAnimation attack = zombie.animations[ENEMY_ATTACK];
-                if(zombie.currentFrame >= attack.keyframeCount - 1){
-                    zombieScene = ZOMBIE_SCENE_DONE;
-                }
-            }
             updateEnemy(&zombie);
         }
 
@@ -408,7 +486,7 @@ int main(void){
                     
                     DrawText("Dodge", GetScreenWidth() / 2 - MeasureText("Dodge", 22) /2, GetRenderHeight() - 95, 22, RAYWHITE);
                 }
-                if(weapon.hasWeapon && zombieScene != ZOMBIE_SCENE_QTE && ZOMBIE_SCENE_DODGE){
+                if(weapon.hasWeapon && zombieScene != ZOMBIE_SCENE_QTE && zombieScene != ZOMBIE_SCENE_DODGE && zombieScene != ZOMBIE_SCENE_RECOVER){
                     drawCrosshair(moving, dFire);
 
                 }
