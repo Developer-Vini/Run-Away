@@ -39,7 +39,6 @@ typedef enum {
     ZOMBIE_SCENE_AIM
 } ZombieSceneState;
 
-
 static bool isZombieHeadHit(Enemy *zombie, Camera3D camera){
     if(!zombie->active) return false;
     
