@@ -494,7 +494,7 @@ int main(void){
             if(zombieScene == ZOMBIE_SCENE_AIM || zombieScene == ZOMBIE_SCENE_DONE){
                 if(isZombieHeadHit(&zombie, camera.camera)){
                     zombieScene = ZOMBIE_SCENE_DONE;
-                    zombie.active = false;
+                    playEnemyAnimation(&zombie, ENEMY_DEATH);
                     
                     TraceLog(LOG_INFO, "tiro na cabeca");
                 }else{
@@ -502,6 +502,7 @@ int main(void){
                 }
             }
         }
+        
         bool moving = IsKeyDown(KEY_W) || IsKeyDown(KEY_A) || IsKeyDown(KEY_S) || IsKeyDown(KEY_D);
         BeginDrawing();
             ClearBackground((Color){10, 14, 17, 255});
