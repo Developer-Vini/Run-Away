@@ -41,7 +41,25 @@ typedef enum {
 
 static bool isZombieHeadHit(Enemy *zombie, Camera3D camera){
     if(!zombie->active) return false;
+
+    Vector3 foward = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
+    Vector3 toZombie = Vector3Subtract(zombie->position, camera.position);
+    float distance = Vector3Length(toZombie);
+
+    if(distance <= 0.0f) return false;
+
+    Vector3 direction = Vector3Normalize(toZombie);
+    float alProduct = Vector3DotProduct(foward, direction);
     
+    if(alProduct < 0.1f) return false;
+
+    float headH = zombie->position.y + 1.40f;
+
+    float horizontalDistance = Vector3Distance((Vector3){camera.position.x, 0, camera.position.z}, (Vector3){zombie->position.x, 0, zombie->position.z});
+    float verticalAngle = atan2f(headH - camera.position.y, horizontalDistance);
+    float cameraAngle = atan2f(foward.y, sqrtf(foward.x * foward.x + foward.z * foward.z));
+
+    return fabsf(verticalAngle - cameraAngle) < 0.06f;
 }
 static float getEyeAlpha(float time){
     if(time < 0.20f) return 1.0f;
