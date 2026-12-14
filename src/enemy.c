@@ -43,8 +43,8 @@ void playEnemyAnimation(Enemy *enemy, EnemyAnimation animation){
 }
 
 void updateEnemyScaled(Enemy *enemy, float deltaTime){
-    if(!enemy->active) return;
     
+    if(!enemy->active) return;
     ModelAnimation animation = enemy->animations[enemy->currentAnimation];
     enemy->currentFrame += deltaTime * enemy->animationSpeed;
 

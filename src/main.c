@@ -39,6 +39,11 @@ typedef enum {
     ZOMBIE_SCENE_AIM
 } ZombieSceneState;
 
+
+static bool isZombieHeadHit(Enemy *zombie, Camera3D camera){
+    if(!zombie->active) return false;
+    
+}
 static float getEyeAlpha(float time){
     if(time < 0.20f) return 1.0f;
     if(time < 0.55f) return 1.0f - (time - 0.20f) / (0.35f);
