@@ -42,25 +42,18 @@ typedef enum {
 static bool isZombieHeadHit(Enemy *zombie, Camera3D camera){
     if(!zombie->active) return false;
 
+    Vector3 headPosition = { zombie->position.x, zombie->position.y + 1.40, zombie->position.z};
     Vector3 foward = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
-    Vector3 toZombie = Vector3Subtract(zombie->position, camera.position);
+    Vector3 toZombie = Vector3Subtract(headPosition, camera.position);
     float distance = Vector3Length(toZombie);
 
     if(distance <= 0.0f) return false;
 
-    Vector3 direction = Vector3Normalize(toZombie);
-    float alProduct = Vector3DotProduct(foward, direction);
-    
-    if(alProduct < 0.1f) return false;
+    Vector3 direction = Vector3Scale(toZombie, 1.0f / distance);
+    float alignment = Vector3DotProduct(foward, direction);
 
-    float headH = zombie->position.y + 1.40f;
-
-    float horizontalDistance = Vector3Distance((Vector3){camera.position.x, 0, camera.position.z}, (Vector3){zombie->position.x, 0, zombie->position.z});
-    float verticalAngle = atan2f(headH - camera.position.y, horizontalDistance);
-    float cameraAngle = atan2f(foward.y, sqrtf(foward.x * foward.x + foward.z * foward.z));
-
-    return fabsf(verticalAngle - cameraAngle) < 0.06f;
-}
+    return alignment >= 0.955f;
+} 
 static float getEyeAlpha(float time){
     if(time < 0.20f) return 1.0f;
     if(time < 0.55f) return 1.0f - (time - 0.20f) / (0.35f);
@@ -497,9 +490,17 @@ int main(void){
         if(canFire){
             dFire = updateWeaponFiring(&weapon);
         }
-        if(zombieScene == ZOMBIE_SCENE_AIM && dFire){
-            zombieScene = ZOMBIE_SCENE_DONE;
-            zombie.active = false;
+        if(zombieSpaw && zombie.active && dFire){
+            if(zombieScene == ZOMBIE_SCENE_AIM || zombieScene == ZOMBIE_SCENE_DONE){
+                if(isZombieHeadHit(&zombie, camera.camera)){
+                    zombieScene = ZOMBIE_SCENE_DONE;
+                    zombie.active = false;
+                    
+                    TraceLog(LOG_INFO, "tiro na cabeca");
+                }else{
+                    TraceLog(LOG_INFO, "errasse o tiro");
+                }
+            }
         }
         bool moving = IsKeyDown(KEY_W) || IsKeyDown(KEY_A) || IsKeyDown(KEY_S) || IsKeyDown(KEY_D);
         BeginDrawing();
