@@ -180,6 +180,21 @@ int main(void){
             continue;
         }
 
+        if(transitionState != TRANSITION_NONE){
+            if(transitionState == TRANSITION_BLACK){
+                transitionTimer += GetFrameTime();
+
+                if(transitionTimer >= 1.5f){
+                    transitionState = TRANSITION_READY;
+                }
+            }
+            BeginDrawing();
+                ClearBackground(BLACK);
+            EndDrawing();
+            
+            continue;
+        }
+
         if(IsKeyPressed(KEY_ESCAPE)){
             gameState = GAME_STATE_MENU;
             EnableCursor();
@@ -501,7 +516,7 @@ int main(void){
             updateEnemy(&zombie);
         }
         if(zombieSpaw && !zombie.active && zombieScene == ZOMBIE_SCENE_DONE && transitionState == TRANSITION_NONE){
-            transitionState = TRANSITION_NONE;
+            transitionState = TRANSITION_BLACK;
             transitionTimer = 0.0f;
         }
 
