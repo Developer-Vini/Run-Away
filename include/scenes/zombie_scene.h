@@ -44,4 +44,7 @@ typedef struct {
 } ZombieScene;
 
 void initZombieScene(ZombieScene *scene);
+void spawZombieScene(ZombieScene *scene, Vector3 position);
+void updateZombieScene(ZombieScene *scene, GameCamera *camera);
+
 #endif
