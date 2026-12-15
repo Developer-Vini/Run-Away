@@ -43,5 +43,5 @@ typedef struct {
     /* data */
 } ZombieScene;
 
-
+void initZombieScene(ZombieScene *scene);
 #endif
