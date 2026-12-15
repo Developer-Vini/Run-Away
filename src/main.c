@@ -144,6 +144,9 @@ int main(void){
     ZombieSceneState zombieScene = ZOMBIE_SCENE_INACTIVE;
     float zombieSceneTimer = 0.0f;
   
+    TransitionState transitionState = TRANSITION_NONE;
+    float transitionTimer = 0.0f;
+
     Vector3 dodgeStartPosition = {0};
     Vector3 dodgeStartTarget = {0};
     Vector3 dodgeEndPosition = {0};
@@ -496,6 +499,10 @@ int main(void){
                 }
             }
             updateEnemy(&zombie);
+        }
+        if(zombieSpaw && !zombie.active && zombieScene == ZOMBIE_SCENE_DONE && transitionState == TRANSITION_NONE){
+            transitionState = TRANSITION_NONE;
+            transitionTimer = 0.0f;
         }
 
         bool dFire = false;
