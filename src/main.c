@@ -110,7 +110,7 @@ int main(void){
     SetExitKey(KEY_NULL);
     SetTargetFPS(60);
 
-    // = LoadTexture("assets/images/key_e.png");
+    // = 
     Door door = {0};
     HouseEvent houseEvent = {0};
     static Floor houseFloor;
