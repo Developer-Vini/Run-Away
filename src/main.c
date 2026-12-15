@@ -33,21 +33,7 @@ typedef enum {
 } TransitionState;
 
 
-static bool isZombieHeadHit(Enemy *zombie, Camera3D camera){
-    if(!zombie->active) return false;
 
-    Vector3 headPosition = { zombie->position.x, zombie->position.y + 1.40, zombie->position.z};
-    Vector3 foward = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
-    Vector3 toZombie = Vector3Subtract(headPosition, camera.position);
-    float distance = Vector3Length(toZombie);
-
-    if(distance <= 0.0f) return false;
-
-    Vector3 direction = Vector3Scale(toZombie, 1.0f / distance);
-    float alignment = Vector3DotProduct(foward, direction);
-
-    return alignment >= 0.955f;
-} 
 static float getEyeAlpha(float time){
     if(time < 0.20f) return 1.0f;
     if(time < 0.55f) return 1.0f - (time - 0.20f) / (0.35f);
