@@ -39,6 +39,13 @@ typedef enum {
     ZOMBIE_SCENE_AIM
 } ZombieSceneState;
 
+typedef enum {
+    TRANSITION_NONE,
+    TRANSITION_BLACK,
+    TRANSITION_READY
+} TransitionState;
+
+
 static bool isZombieHeadHit(Enemy *zombie, Camera3D camera){
     if(!zombie->active) return false;
 
@@ -65,7 +72,6 @@ static float getEyeAlpha(float time){
     if(time < 2.15f) return 1.0f - (time - 1.78f) / (0.37f);
     return 0.0f;
 }
-
 static void keepPlayerOutWalls(GameCamera *gameCarema){
     float x = gameCarema->camera.position.x;
     float z = gameCarema->camera.position.z;
