@@ -482,6 +482,13 @@ int main(void){
                     break;
             }
 
+            
+            if(zombie.currentAnimation == ENEMY_DEATH){
+                int lastFrame = zombie.animations[ENEMY_DEATH].keyframeCount - 1;
+                if(zombie.currentFrame >= lastFrame){
+                    zombie.active = false;
+                }
+            }
             updateEnemy(&zombie);
         }
 
