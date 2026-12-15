@@ -6,5 +6,20 @@
 #include "./include/weapon.h"
 #include "./include/enemy.h"
 
+typedef enum {
+    ZOMBIE_SCENE_INACTIVE,
+    ZOMBIE_SCENE_WAKING,
+    ZOMBIE_SCENE_APPROACH,
+    ZOMBIE_SCENE_STARE,
+    ZOMBIE_SCENE_LUNGE,
+    ZOMBIE_SCENE_RECOVER,
+    ZOMBIE_SCENE_ATTACK,
+    ZOMBIE_SCENE_DONE,
+    ZOMBIE_SCENE_REVEAL,
+    ZOMBIE_SCENE_QTE, 
+    ZOMBIE_SCENE_DODGE,
+    ZOMBIE_SCENE_AIM
+} ZombieSceneState;
+
 
 #endif
