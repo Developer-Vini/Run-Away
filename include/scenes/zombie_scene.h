@@ -21,5 +21,27 @@ typedef enum {
     ZOMBIE_SCENE_AIM
 } ZombieSceneState;
 
+typedef struct {
+    Enemy enemy;
+    bool spawned;
+
+    ZombieSceneState state;
+    float timer;
+
+    float cameraShake;
+    float cameraTilt;
+    float vStrenght;
+
+    Vector3 dodgeStartPosition;
+    Vector3 dodgeStartTarget;
+    Vector3 dodgeEndPosition;
+    Vector3 dodgeEndTarget;
+    Vector3 animStartTarget;
+    Vector3 animTarget;
+
+    Texture2D keyETexture;
+    /* data */
+} ZombieScene;
+
 
 #endif

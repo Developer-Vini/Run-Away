@@ -110,7 +110,7 @@ int main(void){
     SetExitKey(KEY_NULL);
     SetTargetFPS(60);
 
-    Texture2D keyETexture = LoadTexture("assets/images/key_e.png");
+    // = LoadTexture("assets/images/key_e.png");
     Door door = {0};
     HouseEvent houseEvent = {0};
     static Floor houseFloor;
@@ -126,24 +126,16 @@ int main(void){
     createCamera(&camera, (Vector3){0.0f, 1.7f, 5.0f}, (Vector3){0.0f, 1.7f, 0.0f});
     initDoor(&door);
 
-    Enemy zombie = {0};
-    bool zombieSpaw = false;
+
     ZombieSceneState zombieScene = ZOMBIE_SCENE_INACTIVE;
     float zombieSceneTimer = 0.0f;
   
     TransitionState transitionState = TRANSITION_NONE;
     float transitionTimer = 0.0f;
 
-    Vector3 dodgeStartPosition = {0};
-    Vector3 dodgeStartTarget = {0};
-    Vector3 dodgeEndPosition = {0};
-    Vector3 dodgeEndTarget = {0};
-    Vector3 animStartTarget = {0};
-    Vector3 animTarget = {0};
 
-    float cameraShake = 0.0f;
-    float cameraTilt = 0.0f;
-    float vStrenght = 0.0f;
+
+
     float qteTime = 0.0f;
 
     Cutscene cutscene = {0};
