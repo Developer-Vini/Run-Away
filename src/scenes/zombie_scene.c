@@ -64,3 +64,20 @@ bool zombieSceneLocksPlayer(ZombieScene *scene){
 bool zombieSceneCanFire(ZombieScene *scene){
     return !scene->spawned || scene->state == ZOMBIE_SCENE_AIM || scene->state == ZOMBIE_SCENE_DONE || scene->state == ZOMBIE_SCENE_INACTIVE;
 }
+
+void handleZombieShot(ZombieScene *scene, Camera3D camera, bool fired){
+    
+    if(!scene->spawned || !scene->enemy.active || !fired) return;
+
+    if(scene->state != ZOMBIE_SCENE_AIM || scene->state == ZOMBIE_SCENE_DONE) return;
+
+    if(isZombieHeadHit(&scene->enemy, camera)){
+        scene->state = ZOMBIE_SCENE_DONE;
+        playEnemyAnimation(&scene->enemy, ENEMY_DEATH);           
+        TraceLog(LOG_INFO, "tiro na cabeca");
+    }else {
+        TraceLog(LOG_INFO, "errasse o tiro");
+    }
+    
+}
+// 

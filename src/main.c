@@ -479,16 +479,7 @@ int main(void){
             dFire = updateWeaponFiring(&weapon);
         }
         if(zombieSpaw && zombie.active && dFire){
-            if(zombieScene == ZOMBIE_SCENE_AIM || zombieScene == ZOMBIE_SCENE_DONE){
-                if(isZombieHeadHit(&zombie, camera.camera)){
-                    zombieScene = ZOMBIE_SCENE_DONE;
-                    playEnemyAnimation(&zombie, ENEMY_DEATH);
-                    
-                    TraceLog(LOG_INFO, "tiro na cabeca");
-                }else{
-                    TraceLog(LOG_INFO, "errasse o tiro");
-                }
-            }
+
         }
         
         bool moving = IsKeyDown(KEY_W) || IsKeyDown(KEY_A) || IsKeyDown(KEY_S) || IsKeyDown(KEY_D);
