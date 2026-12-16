@@ -60,3 +60,7 @@ bool zombieSceneLocksPlayer(ZombieScene *scene){
             return false;
     }
 }
+
+bool zombieSceneCanFire(ZombieScene *scene){
+    return !scene->spawned || scene->state == ZOMBIE_SCENE_AIM || scene->state == ZOMBIE_SCENE_DONE || scene->state == ZOMBIE_SCENE_INACTIVE;
+}
