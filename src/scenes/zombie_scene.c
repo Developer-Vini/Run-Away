@@ -44,3 +44,19 @@ void spawZombieScene(ZombieScene *scene, Vector3 position){
     scene->timer = 0.0f;
 }
 
+bool zombieSceneLocksPlayer(ZombieScene *scene){
+    switch(scene->state){
+        case ZOMBIE_SCENE_WAKING:
+        case ZOMBIE_SCENE_STARE:
+        case ZOMBIE_SCENE_LUNGE:
+        case ZOMBIE_SCENE_RECOVER:
+        case ZOMBIE_SCENE_AIM:
+        case ZOMBIE_SCENE_DODGE:
+        case ZOMBIE_SCENE_QTE:
+        case ZOMBIE_SCENE_APPROACH:
+        case ZOMBIE_SCENE_ATTACK:
+            return true;
+        default:    
+            return false;
+    }
+}
