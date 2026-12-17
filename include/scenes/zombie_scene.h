@@ -49,5 +49,6 @@ void updateZombieScene(ZombieScene *scene, GameCamera *camera);
 bool zombieSceneLocksPlayer(ZombieScene *scene); 
 bool zombieSceneCanFire(ZombieScene *scene);
 void drawZombieSceneUI(ZombieScene *scene);
+void unloadZombieScene(ZombieScene *scene);
 void handleZombieShot(ZombieScene *scene, Camera3D camera, bool fired);
 #endif
