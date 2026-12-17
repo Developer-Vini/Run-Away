@@ -13,7 +13,8 @@
 #include "../include/houseW.h"
 #include "../include/houseEvent.h"
 #include "../include/crosshair.h"
-#include "../include/enemy.h"
+#include "../include/scenes/zombie_scene.h"
+// #include "../include/enemy.h"
 
 #include <stdio.h>
 #include <math.h>
@@ -101,8 +102,8 @@ int main(void){
     initDoor(&door);
 
 
-    ZombieSceneState zombieScene = ZOMBIE_SCENE_INACTIVE;
-    float zombieSceneTimer = 0.0f;
+    ZombieScene zombieScene;
+    initZombieScene(&zombieScene);
   
     TransitionState transitionState = TRANSITION_NONE;
     float transitionTimer = 0.0f;
@@ -110,7 +111,7 @@ int main(void){
 
 
 
-    float qteTime = 0.0f;
+    // float qteTime = 0.0f
 
     Cutscene cutscene = {0};
     initDimension();
@@ -196,7 +197,8 @@ int main(void){
             continue;
         }
 
-        bool zombieLock = zombieScene == ZOMBIE_SCENE_WAKING || zombieScene == ZOMBIE_SCENE_STARE || zombieScene == ZOMBIE_SCENE_LUNGE || zombieScene == ZOMBIE_SCENE_RECOVER || zombieScene == ZOMBIE_SCENE_AIM || zombieScene == ZOMBIE_SCENE_DODGE|| zombieScene == ZOMBIE_SCENE_QTE || zombieScene == ZOMBIE_SCENE_APPROACH || zombieScene == ZOMBIE_SCENE_ATTACK;
+        // bool zombieLock = zombieScene == ZOMBIE_SCENE_WAKING || zombieScene == ZOMBIE_SCENE_STARE || zombieScene == ZOMBIE_SCENE_LUNGE || zombieScene == ZOMBIE_SCENE_RECOVER || zombieScene == ZOMBIE_SCENE_AIM || zombieScene == ZOMBIE_SCENE_DODGE|| zombieScene == ZOMBIE_SCENE_QTE || zombieScene == ZOMBIE_SCENE_APPROACH || zombieScene == ZOMBIE_SCENE_ATTACK;
+        bool zombieLock = zombieSceneLocksPlayer(&zombieScene);
         bool eventLock = houseEventLocks(&houseEvent);
         if(!eventLock && !zombieLock) {
             updateCamera(&camera);
@@ -208,7 +210,7 @@ int main(void){
         if(houseWorldActive && !eventLock){
             keepPlayerOutWalls(&camera);
         }
-        if(!houseWorldActive && zombieScene == ZOMBIE_SCENE_INACTIVE){
+        if(!houseWorldActive && zombieScene.state == ZOMBIE_SCENE_INACTIVE){
             snapCameraToGround(&camera, 1.7f);
         }
         updateDimension();
@@ -221,18 +223,23 @@ int main(void){
                 spaw.x, spaw.y, spaw.z + 1.0f
             };
 
-            if(getCurrentDimension() == INFECTED_DIMENSION && !zombieSpaw){
-                zombie = createEnemy((Vector3){0.0f, 0.0f, 8.0f});
-                playEnemyAnimation(&zombie, ENEMY_IDLE);
-                zombieSpaw = zombie.active;
+            if(getCurrentDimension() == INFECTED_DIMENSION && !zombieScene.spawned){
+                
+                spawZombieScene(&zombieScene, (Vector3){0.0f, 0.0f, 8.0f});
+                
+                
+                // zombie = createEnemy();
+                // playEnemyAnimation(&zombie, ENEMY_IDLE);
+                // zombieSpaw = zombie.active;
 
                 camera.camera.position.y = 0.35f;
                 camera.camera.target = (Vector3){spaw.x, 1.24f, spaw.z + 1.0f};
 
-                if(zombieSpaw){
-                    zombieScene = ZOMBIE_SCENE_WAKING;
-                    zombieSceneTimer = 0.0f;
-                }
+                // if(zombieSpaw){
+                //     zombieScene = ZOMBIE_SCENE_WAKING;
+                //     zombieSceneTimer = 0.0f;
+                // }
+                
                 houseWorldActive = false;
                 houseVisible = false;
                 finihHouseEvent(&houseEvent, &weapon);
@@ -264,10 +271,11 @@ int main(void){
         }
         updateWeapon(&weapon);
         updateWeaponAnimation(&weapon);
-        if(zombieSpaw && zombie.active){
-            float deltaTime = GetFrameTime();
+        updateZombieScene(&zombieScene, &camera);
+        // if(zombieSpaw && zombie.active){
+        //     float deltaTime = GetFrameTime();
 
-            float target = 0.0f;
+        //     float target = 0.0f;
 
 
 
@@ -275,20 +283,28 @@ int main(void){
 
             
 
-        }
-        if(zombieSpaw && !zombie.active && zombieScene == ZOMBIE_SCENE_DONE && transitionState == TRANSITION_NONE){
+        // }
+        if(zombieScene.spawned && !zombieScene.enemy.active && zombieScene.state == ZOMBIE_SCENE_DONE && transitionState == TRANSITION_NONE){
             transitionState = TRANSITION_BLACK;
             transitionTimer = 0.0f;
         }
 
+        // bool dFire = false;
+        // bool canFire = !zombieSpaw || zombieScene == ZOMBIE_SCENE_AIM || zombieScene == ZOMBIE_SCENE_DONE || zombieScene == ZOMBIE_SCENE_INACTIVE;
+
         bool dFire = false;
-        bool canFire = !zombieSpaw || zombieScene == ZOMBIE_SCENE_AIM || zombieScene == ZOMBIE_SCENE_DONE || zombieScene == ZOMBIE_SCENE_INACTIVE;
-        if(canFire){
+
+        if(zombieSceneCanFire(&zombieScene)){
             dFire = updateWeaponFiring(&weapon);
         }
-        if(zombieSpaw && zombie.active && dFire){
 
-        }
+        handleZombieShot(&zombieScene, camera.camera, dFire);
+        // if(canFire){
+        //     dFire = updateWeaponFiring(&weapon);
+        // }
+        // if(zombieSpaw && zombie.active && dFire){
+
+        // }
         
         bool moving = IsKeyDown(KEY_W) || IsKeyDown(KEY_A) || IsKeyDown(KEY_S) || IsKeyDown(KEY_D);
         BeginDrawing();
@@ -299,14 +315,14 @@ int main(void){
             Vector3 foward = Vector3Normalize(Vector3Subtract(renderCamera.camera.target, renderCamera.camera.position));
             Vector3 right = Vector3Normalize(Vector3CrossProduct(foward, (Vector3){0, 1, 0}));
 
-            float shakeX = sinf(GetTime() * 47.0f) * cameraShake;
-            float shakeY = cosf(GetTime() * 64.0f) * cameraShake * 0.6f;
+            float shakeX = sinf(GetTime() * 47.0f) * zombieScene.cameraShake;
+            float shakeY = cosf(GetTime() * 64.0f) * zombieScene.cameraShake * 0.6f;
 
             Vector3 shakeOffset = Vector3Add(Vector3Scale(right, shakeX), (Vector3){0, shakeY, 0});
             renderCamera.camera.target = Vector3Add(renderCamera.camera.target, shakeOffset);
             renderCamera.camera.position = Vector3Add(renderCamera.camera.position, shakeOffset);
 
-            renderCamera.camera.up = Vector3RotateByAxisAngle(renderCamera.camera.up, foward, cameraTilt * DEG2RAD);
+            renderCamera.camera.up = Vector3RotateByAxisAngle(renderCamera.camera.up, foward, zombieScene.cameraTilt * DEG2RAD);
 
             initCamera(&renderCamera);
             if(!houseWorldActive){
@@ -321,14 +337,17 @@ int main(void){
             }
             drawWeapon(&weapon, renderCamera.camera);
             drawWeaponEffects(&weapon, renderCamera.camera);
-            if(zombieSpaw && zombie.active && zombieScene != ZOMBIE_SCENE_WAKING && zombieScene != ZOMBIE_SCENE_INACTIVE){
-                drawEnemy(&zombie);
-            }
+            // if(zombieSpaw && zombie.active && zombieScene != ZOMBIE_SCENE_WAKING && zombieScene != ZOMBIE_SCENE_INACTIVE){
+            //     drawEnemy(&zombie);
+            // }
+            drawZombieScene(&zombieScene);
 
             finishCamera();
 
-            if(vStrenght > 0.01f){
-                int alpha = vStrenght * 0.65f;
+            drawZombieSceneUI(&zombieScene);
+
+            if(zombieScene.vStrenght > 0.01f){
+                int alpha = zombieScene.vStrenght * 0.65f;
             
                 DrawRectangleGradientV(0, 0, GetScreenWidth(), 110, Fade(BLACK, alpha), Fade(BLACK, 0.0f));
                 DrawRectangleGradientV(0, GetScreenHeight() - 110, GetScreenWidth(), 110, Fade(BLACK, 0.0f), Fade(BLACK, alpha));
@@ -337,12 +356,12 @@ int main(void){
             
             }
 
-                if(zombieScene == ZOMBIE_SCENE_WAKING){
-                    float alpha = getEyeAlpha(zombieSceneTimer);
+                // if(zombieScene == ZOMBIE_SCENE_WAKING){
+                //     float alpha = getEyeAlpha(zombieSceneTimer);
                     
-                } 
+                // } 
 
-                if(weapon.hasWeapon && zombieScene != ZOMBIE_SCENE_QTE && zombieScene != ZOMBIE_SCENE_DODGE && zombieScene != ZOMBIE_SCENE_RECOVER){
+                if(weapon.hasWeapon && zombieScene.state != ZOMBIE_SCENE_QTE && zombieScene.state != ZOMBIE_SCENE_DODGE && zombieScene.state != ZOMBIE_SCENE_RECOVER){
                     drawCrosshair(moving, dFire);
 
                 }
@@ -366,7 +385,8 @@ int main(void){
     unloadTerrainShader();
     unloadTerrainTexture();
 
-    UnloadTexture(keyETexture);
+    unloadZombieScene(&zombieScene);
+    // UnloadTexture(keyETexture);
     unloadDarkness();
     unloadMenu();
     UnloadModel(house);

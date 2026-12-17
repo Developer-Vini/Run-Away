@@ -1,4 +1,5 @@
-#include "./include/scenes/zombie_scene.h"
+#include "../include/scenes/zombie_scene.h"
+#include "../include/raylib.h"
 #include <math.h>
 
 static bool isZombieHeadHit(Enemy *zombie, Camera3D camera){
@@ -9,12 +10,12 @@ static bool isZombieHeadHit(Enemy *zombie, Camera3D camera){
     Vector3 toZombie = Vector3Subtract(headPosition, camera.position);
     float distance = Vector3Length(toZombie);
 
-    if(distance <= 0.0f) return false;
+    if(distance <= 0.0f || distance > 100.0f) return false;
 
     Vector3 direction = Vector3Scale(toZombie, 1.0f / distance);
     float alignment = Vector3DotProduct(foward, direction);
 
-    return alignment >= 0.955f;
+    return alignment >= 0.90f;
 } 
 
 static float getEyeAlpha(float time){
@@ -105,7 +106,7 @@ void updateZombieScene(ZombieScene *scene, GameCamera *camera){
                 scene->state = ZOMBIE_SCENE_REVEAL;
                 scene->timer = 0.0f;
         
-                playEnemyAnimation(&zombie, ENEMY_IDLE);
+                playEnemyAnimation(zombie, ENEMY_IDLE);
             }
             break;
                 
@@ -116,7 +117,7 @@ void updateZombieScene(ZombieScene *scene, GameCamera *camera){
                 scene->state = ZOMBIE_SCENE_APPROACH;
                 scene->timer = 0.0f;
                     
-                playEnemyAnimation(&zombie, ENEMY_RUN);
+                playEnemyAnimation(zombie, ENEMY_RUN);
             }
             break;
                 
@@ -132,7 +133,7 @@ void updateZombieScene(ZombieScene *scene, GameCamera *camera){
             }else{
                 scene->state = ZOMBIE_SCENE_STARE;
                 scene->timer = 0.0f;
-                playEnemyAnimation(&zombie, ENEMY_IDLE);
+                playEnemyAnimation(zombie, ENEMY_IDLE);
             }
             break;
                     
@@ -142,7 +143,7 @@ void updateZombieScene(ZombieScene *scene, GameCamera *camera){
             if(scene->timer >= 1.4f){
                 scene->state = ZOMBIE_SCENE_LUNGE;
                 scene->timer = 0.0f;
-                playEnemyAnimation(&zombie, ENEMY_RUN);
+                playEnemyAnimation(zombie, ENEMY_RUN);
             }
             break;
 
@@ -160,7 +161,7 @@ void updateZombieScene(ZombieScene *scene, GameCamera *camera){
                 scene->cameraShake = 0.12f;
                 scene->cameraTilt = 4.0f;
                 scene->timer = 0.0f;
-                playEnemyAnimation(&zombie, ENEMY_IDLE);
+                playEnemyAnimation(zombie, ENEMY_IDLE);
                 }
             }
             break;
@@ -257,12 +258,14 @@ void updateZombieScene(ZombieScene *scene, GameCamera *camera){
 
             camera->camera.target = Vector3Lerp(scene->animStartTarget, scene->animTarget, smooth);
                     
-            if(time >= 1.0f){
-                scene->state = ZOMBIE_SCENE_DONE;
-                scene->timer = 0.0f;
-            }
+            // if(time >= 1.0f){
+            //     scene->state = ZOMBIE_SCENE_DONE;
+            //     scene->timer = 0.0f;
+            // }
             break;
         }
+
+        // 
                 
         case ZOMBIE_SCENE_DONE:
             break;
@@ -285,7 +288,7 @@ void handleZombieShot(ZombieScene *scene, Camera3D camera, bool fired){
     
     if(!scene->spawned || !scene->enemy.active || !fired) return;
 
-    if(scene->state != ZOMBIE_SCENE_AIM || scene->state == ZOMBIE_SCENE_DONE) return;
+    if(scene->state != ZOMBIE_SCENE_AIM) return;
 
     if(isZombieHeadHit(&scene->enemy, camera)){
         scene->state = ZOMBIE_SCENE_DONE;
