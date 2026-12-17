@@ -65,6 +65,216 @@ bool zombieSceneCanFire(ZombieScene *scene){
     return !scene->spawned || scene->state == ZOMBIE_SCENE_AIM || scene->state == ZOMBIE_SCENE_DONE || scene->state == ZOMBIE_SCENE_INACTIVE;
 }
 
+void updateZombieScene(ZombieScene *scene, GameCamera *camera){
+    if(!scene->spawned || !scene->enemy.active) return;
+
+    float deltaTime = GetFrameTime();
+    Enemy *zombie = &scene->enemy;
+
+    float target = 0.0f;
+
+    if(scene->state == ZOMBIE_SCENE_APPROACH){
+        target = 0.25f;
+    }
+    if(scene->state == ZOMBIE_SCENE_STARE){
+        target = 0.45f;
+    }
+    if(scene->state == ZOMBIE_SCENE_LUNGE || scene->state == ZOMBIE_SCENE_QTE){
+        target = 0.75f;
+    }
+    if(scene->state == ZOMBIE_SCENE_DODGE){
+        target = 0.65f;
+    }
+
+    scene->vStrenght = Lerp(scene->vStrenght, target, deltaTime * 2.5f);
+    scene->cameraShake = Lerp(scene->cameraShake, 0.0f, deltaTime * 5.0f);
+    scene->cameraTilt = Lerp(scene->cameraTilt, 0.0f, deltaTime * 3.0f);
+
+    switch(scene->state){
+        case ZOMBIE_SCENE_WAKING:
+            
+            scene->timer += deltaTime;
+            
+            if(scene->timer >= 2.5f){
+                scene->state = ZOMBIE_SCENE_REVEAL;
+                scene->timer = 0.0f;
+        
+                playEnemyAnimation(&zombie, ENEMY_IDLE);
+            }
+            break;
+                
+        case ZOMBIE_SCENE_REVEAL:                   
+            scene->timer += deltaTime;
+                
+            if(scene->timer >= 0.25f){
+                scene->state = ZOMBIE_SCENE_APPROACH;
+                scene->timer = 0.0f;
+                    
+                playEnemyAnimation(&zombie, ENEMY_RUN);
+            }
+            break;
+                
+        case ZOMBIE_SCENE_APPROACH:
+            Vector3 direction = Vector3Subtract(camera->camera.position, zombie->position);
+            direction.y = 0;
+            float distance = Vector3Length(direction);
+        
+            if(distance > 4.0f){
+                direction = Vector3Normalize(direction);
+                zombie->position.x += direction.x * 2.5f * deltaTime;
+                zombie->position.z += direction.z * 2.5f * deltaTime;
+            }else{
+                scene->state = ZOMBIE_SCENE_STARE;
+                scene->timer = 0.0f;
+                playEnemyAnimation(&zombie, ENEMY_IDLE);
+            }
+            break;
+                    
+        case ZOMBIE_SCENE_STARE:
+            scene->timer += deltaTime;
+
+            if(scene->timer >= 1.4f){
+                scene->state = ZOMBIE_SCENE_LUNGE;
+                scene->timer = 0.0f;
+                playEnemyAnimation(&zombie, ENEMY_RUN);
+            }
+            break;
+
+        case ZOMBIE_SCENE_LUNGE: {
+            Vector3 direction = Vector3Subtract(camera->camera.position, zombie->position);
+            direction.y = 0;
+            float distance = Vector3Length(direction);
+                    
+            if(distance > 1.7f){
+                direction = Vector3Normalize(direction);
+                zombie->position.x += direction.x * 5.0f * deltaTime;
+                zombie->position.z += direction.z * 5.0f * deltaTime;
+            }else{
+                scene->state = ZOMBIE_SCENE_QTE;
+                scene->cameraShake = 0.12f;
+                scene->cameraTilt = 4.0f;
+                scene->timer = 0.0f;
+                playEnemyAnimation(&zombie, ENEMY_IDLE);
+                }
+            }
+            break;
+            
+        case ZOMBIE_SCENE_QTE:
+            if(IsKeyPressed(KEY_E)){
+                scene->state = ZOMBIE_SCENE_DODGE;
+                scene->timer = 0.0f;
+
+                scene->cameraShake = 0.08f;
+                scene->cameraTilt = -10.0f;
+
+                scene->dodgeStartPosition = camera->camera.position;
+                scene->dodgeStartTarget = camera->camera.target;
+                
+                Vector3 foward = Vector3Normalize(Vector3Subtract(camera->camera.target, camera->camera.position));
+                Vector3 right = Vector3Normalize(Vector3CrossProduct(foward, (Vector3){0.0f, 1.0f, 0.0f}));
+                
+                scene->dodgeEndPosition = Vector3Add(scene->dodgeStartPosition, Vector3Scale(right, 0.85f));
+                scene->dodgeEndPosition.y = 1.7f;
+                
+                scene->dodgeEndTarget = Vector3Add(scene->dodgeStartTarget, Vector3Scale(right, 0.85f));
+                scene->dodgeEndTarget.y = 2.59f;
+            }
+            break;
+                
+        case ZOMBIE_SCENE_DODGE: {
+            scene->timer += deltaTime;
+            
+            float duration = 0.75f;
+            float time = scene->timer / duration;
+
+            if(time > 1.0f) time = 1.0f;
+
+
+            float smooth = time * time * (3.0f - 2.0f * time);
+
+            camera->camera.position = Vector3Lerp(scene->dodgeStartPosition, scene->dodgeEndPosition, smooth);
+            camera->camera.target = Vector3Lerp(scene->dodgeStartTarget, scene->dodgeEndTarget, smooth);
+
+            if(time >= 1.0f){
+                
+                scene->state = ZOMBIE_SCENE_RECOVER;
+                scene->timer = 0.0;  
+                
+                scene->dodgeStartPosition = camera->camera.position;
+                scene->dodgeStartTarget = camera->camera.target;
+                
+                scene->dodgeEndPosition = camera->camera.position;
+                scene->dodgeEndPosition.y = 1.7f;
+                
+                scene->dodgeEndTarget = camera->camera.target;
+                scene->dodgeEndTarget.y = 2.59f;
+                        //animStartTarget = camera.camera.target;
+                }
+            }
+
+            break;
+        
+        case ZOMBIE_SCENE_RECOVER: {
+            scene->timer += deltaTime;
+
+            float duration = 0.45f;
+            float time = scene->timer / duration;
+
+            if(time > 1.0f) time = 1.0f;
+
+            float smooth = time * time * (3.0f - 2.0f * time);
+
+            camera->camera.position = Vector3Lerp(scene->dodgeStartPosition, scene->dodgeEndPosition, smooth);
+            camera->camera.target = Vector3Lerp(scene->dodgeStartTarget, scene->dodgeEndTarget, smooth);
+                
+            if(time >= 1.0f){
+                scene->state = ZOMBIE_SCENE_AIM;
+                scene->timer = 0.0f;
+
+                scene->animTarget = camera->camera.target;
+
+                scene->animTarget = (Vector3){
+                    zombie->position.x, zombie->position.y + 1.25f, zombie->position.z};
+                }
+            }
+            break;
+
+        case ZOMBIE_SCENE_AIM: {
+            scene->timer += deltaTime;
+
+            float duration = 0.55f;
+            float time = scene->timer / duration;
+
+            if(time > 1.0f) time = 1.0f;
+
+            float smooth = time * time * (3.0f - 2.0f * time);
+
+            camera->camera.target = Vector3Lerp(scene->animStartTarget, scene->animTarget, smooth);
+                    
+            if(time >= 1.0f){
+                scene->state = ZOMBIE_SCENE_DONE;
+                scene->timer = 0.0f;
+            }
+            break;
+        }
+                
+        case ZOMBIE_SCENE_DONE:
+            break;
+
+        default: 
+            break;
+    }
+
+        if(zombie->currentAnimation == ENEMY_DEATH){
+                int lastFrame = zombie->animations[ENEMY_DEATH].keyframeCount - 1;
+                if(zombie->currentFrame >= lastFrame){
+                    zombie->active = false;
+                }
+            }
+            updateEnemy(zombie);
+}
+
+
 void handleZombieShot(ZombieScene *scene, Camera3D camera, bool fired){
     
     if(!scene->spawned || !scene->enemy.active || !fired) return;
@@ -80,4 +290,3 @@ void handleZombieShot(ZombieScene *scene, Camera3D camera, bool fired){
     }
     
 }
-// 
