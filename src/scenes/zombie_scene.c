@@ -290,3 +290,12 @@ void handleZombieShot(ZombieScene *scene, Camera3D camera, bool fired){
     }
     
 }
+
+void drawZombieSceneUI(ZombieScene *scene){
+    if(scene->state == ZOMBIE_SCENE_WAKING){
+        float alpha = getEyeAlpha(scene->timer);
+
+        DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, alpha));
+    }
+}
+

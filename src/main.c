@@ -339,7 +339,7 @@ int main(void){
 
                 if(zombieScene == ZOMBIE_SCENE_WAKING){
                     float alpha = getEyeAlpha(zombieSceneTimer);
-                    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, alpha));
+                    
                 } 
                 if(zombieScene == ZOMBIE_SCENE_QTE){
                     float pulse = 1.0f + sinf(GetTime() * 5.0f ) * 0.06f;
