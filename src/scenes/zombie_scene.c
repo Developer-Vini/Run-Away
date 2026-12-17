@@ -297,5 +297,17 @@ void drawZombieSceneUI(ZombieScene *scene){
 
         DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, alpha));
     }
+
+    if(scene->state == ZOMBIE_SCENE_QTE){
+        float pulse = 1.0f + sinf(GetTime() * 5.0f ) * 0.06f;
+
+        float imageSize = 72.0f * pulse;
+        Rectangle source = {0, 0, (float)scene->keyETexture.width, (float)scene->keyETexture.height};
+        Rectangle dest = {GetScreenWidth() / 2.0f - imageSize / 2.0f, GetScreenHeight() - 240.0f/2, imageSize, imageSize};
+        DrawTexturePro(scene->keyETexture, source, dest, (Vector2){0,0}, 0.0f, WHITE);
+                    
+        DrawText("Dodge", GetScreenWidth() / 2 - MeasureText("Dodge", 22) /2, GetRenderHeight() - 95, 22, RAYWHITE);
+    }
 }
+
 

@@ -341,16 +341,7 @@ int main(void){
                     float alpha = getEyeAlpha(zombieSceneTimer);
                     
                 } 
-                if(zombieScene == ZOMBIE_SCENE_QTE){
-                    float pulse = 1.0f + sinf(GetTime() * 5.0f ) * 0.06f;
 
-                    float imageSize = 72.0f * pulse;
-                    Rectangle source = {0, 0, (float)keyETexture.width, (float)keyETexture.height};
-                    Rectangle dest = {GetScreenWidth() / 2.0f - imageSize / 2.0f, GetScreenHeight() - 240.0f/2, imageSize, imageSize};
-                    DrawTexturePro(keyETexture, source, dest, (Vector2){0,0}, 0.0f, WHITE);
-                    
-                    DrawText("Dodge", GetScreenWidth() / 2 - MeasureText("Dodge", 22) /2, GetRenderHeight() - 95, 22, RAYWHITE);
-                }
                 if(weapon.hasWeapon && zombieScene != ZOMBIE_SCENE_QTE && zombieScene != ZOMBIE_SCENE_DODGE && zombieScene != ZOMBIE_SCENE_RECOVER){
                     drawCrosshair(moving, dFire);
 
