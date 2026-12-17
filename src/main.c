@@ -365,9 +365,7 @@ int main(void){
     unloadWorld();
     unloadTerrainShader();
     unloadTerrainTexture();
-    if(zombieSpaw){
-        unloadEnemy(&zombie);
-    }
+
     UnloadTexture(keyETexture);
     unloadDarkness();
     unloadMenu();

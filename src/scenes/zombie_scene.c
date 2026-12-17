@@ -310,4 +310,11 @@ void drawZombieSceneUI(ZombieScene *scene){
     }
 }
 
+void unloadZombieScene(ZombieScene *scene){
+    if(scene->spawned){
+        unloadEnemy(&scene->enemy);
+    }
+
+    UnloadTexture(scene->keyETexture);
+}
 

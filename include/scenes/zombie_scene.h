@@ -51,4 +51,5 @@ bool zombieSceneCanFire(ZombieScene *scene);
 void drawZombieSceneUI(ZombieScene *scene);
 void unloadZombieScene(ZombieScene *scene);
 void handleZombieShot(ZombieScene *scene, Camera3D camera, bool fired);
+void drawZombieScene(ZombieSce)
 #endif
