@@ -65,6 +65,12 @@ bool zombieSceneCanFire(ZombieScene *scene){
     return !scene->spawned || scene->state == ZOMBIE_SCENE_AIM || scene->state == ZOMBIE_SCENE_DONE || scene->state == ZOMBIE_SCENE_INACTIVE;
 }
 
+void drawZombieScene(ZombieScene *scene){
+    if(scene->spawned && scene->state != ZOMBIE_SCENE_WAKING && scene->enemy.active && scene->state != ZOMBIE_SCENE_INACTIVE){
+        drawEnemy(&scene->enemy);
+    }
+}
+
 void updateZombieScene(ZombieScene *scene, GameCamera *camera){
     if(!scene->spawned || !scene->enemy.active) return;
 
