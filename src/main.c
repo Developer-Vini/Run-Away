@@ -14,11 +14,9 @@
 #include "../include/houseEvent.h"
 #include "../include/crosshair.h"
 #include "../include/scenes/zombie_scene.h"
-// #include "../include/enemy.h"
 
 #include <stdio.h>
-#include <math.h>
-
+#include <math.h> 
 typedef enum {
     GAME_STATE_MENU,
     GAME_STATE_CUTSCENE,
@@ -81,11 +79,10 @@ int main(void){
     loadTerrainShader();
     initMenu();
     initDarkness();
-    //DisableCursor();
+
     SetExitKey(KEY_NULL);
     SetTargetFPS(60);
 
-    // = 
     Door door = {0};
     HouseEvent houseEvent = {0};
     static Floor houseFloor;
@@ -107,11 +104,6 @@ int main(void){
   
     TransitionState transitionState = TRANSITION_NONE;
     float transitionTimer = 0.0f;
-
-
-
-
-    // float qteTime = 0.0f
 
     Cutscene cutscene = {0};
     initDimension();
@@ -197,7 +189,6 @@ int main(void){
             continue;
         }
 
-        // bool zombieLock = zombieScene == ZOMBIE_SCENE_WAKING || zombieScene == ZOMBIE_SCENE_STARE || zombieScene == ZOMBIE_SCENE_LUNGE || zombieScene == ZOMBIE_SCENE_RECOVER || zombieScene == ZOMBIE_SCENE_AIM || zombieScene == ZOMBIE_SCENE_DODGE|| zombieScene == ZOMBIE_SCENE_QTE || zombieScene == ZOMBIE_SCENE_APPROACH || zombieScene == ZOMBIE_SCENE_ATTACK;
         bool zombieLock = zombieSceneLocksPlayer(&zombieScene);
         bool eventLock = houseEventLocks(&houseEvent);
         if(!eventLock && !zombieLock) {
@@ -226,19 +217,9 @@ int main(void){
             if(getCurrentDimension() == INFECTED_DIMENSION && !zombieScene.spawned){
                 
                 spawZombieScene(&zombieScene, (Vector3){0.0f, 0.0f, 8.0f});
-                
-                
-                // zombie = createEnemy();
-                // playEnemyAnimation(&zombie, ENEMY_IDLE);
-                // zombieSpaw = zombie.active;
 
                 camera.camera.position.y = 0.35f;
                 camera.camera.target = (Vector3){spaw.x, 1.24f, spaw.z + 1.0f};
-
-                // if(zombieSpaw){
-                //     zombieScene = ZOMBIE_SCENE_WAKING;
-                //     zombieSceneTimer = 0.0f;
-                // }
                 
                 houseWorldActive = false;
                 houseVisible = false;
@@ -272,26 +253,11 @@ int main(void){
         updateWeapon(&weapon);
         updateWeaponAnimation(&weapon);
         updateZombieScene(&zombieScene, &camera);
-        // if(zombieSpaw && zombie.active){
-        //     float deltaTime = GetFrameTime();
 
-        //     float target = 0.0f;
-
-
-
-            
-
-            
-
-        // }
         if(zombieScene.spawned && !zombieScene.enemy.active && zombieScene.state == ZOMBIE_SCENE_DONE && transitionState == TRANSITION_NONE){
             transitionState = TRANSITION_BLACK;
             transitionTimer = 0.0f;
         }
-
-        // bool dFire = false;
-        // bool canFire = !zombieSpaw || zombieScene == ZOMBIE_SCENE_AIM || zombieScene == ZOMBIE_SCENE_DONE || zombieScene == ZOMBIE_SCENE_INACTIVE;
-
         bool dFire = false;
 
         if(zombieSceneCanFire(&zombieScene)){
@@ -299,12 +265,6 @@ int main(void){
         }
 
         handleZombieShot(&zombieScene, camera.camera, dFire);
-        // if(canFire){
-        //     dFire = updateWeaponFiring(&weapon);
-        // }
-        // if(zombieSpaw && zombie.active && dFire){
-
-        // }
         
         bool moving = IsKeyDown(KEY_W) || IsKeyDown(KEY_A) || IsKeyDown(KEY_S) || IsKeyDown(KEY_D);
         BeginDrawing();
@@ -330,16 +290,13 @@ int main(void){
                 drawDoor(&door);
             }
             if(houseVisible){
-                DrawModel(house, housePosition, 1.0f, WHITE);//(Color){150, 135, 115, 255});
+                DrawModel(house, housePosition, 1.0f, WHITE);
             }
             if(houseWorldActive){
                 drawFloor(houseFloor);
             }
             drawWeapon(&weapon, renderCamera.camera);
             drawWeaponEffects(&weapon, renderCamera.camera);
-            // if(zombieSpaw && zombie.active && zombieScene != ZOMBIE_SCENE_WAKING && zombieScene != ZOMBIE_SCENE_INACTIVE){
-            //     drawEnemy(&zombie);
-            // }
             drawZombieScene(&zombieScene);
 
             finishCamera();
@@ -355,11 +312,6 @@ int main(void){
                 DrawRectangleGradientH(GetScreenWidth() - 110, 0, 110, GetScreenHeight(), Fade(BLACK, alpha / 0.0f), Fade(BLACK, 255.0f));
             
             }
-
-                // if(zombieScene == ZOMBIE_SCENE_WAKING){
-                //     float alpha = getEyeAlpha(zombieSceneTimer);
-                    
-                // } 
 
                 if(weapon.hasWeapon && zombieScene.state != ZOMBIE_SCENE_QTE && zombieScene.state != ZOMBIE_SCENE_DODGE && zombieScene.state != ZOMBIE_SCENE_RECOVER){
                     drawCrosshair(moving, dFire);
@@ -384,9 +336,7 @@ int main(void){
     unloadWorld();
     unloadTerrainShader();
     unloadTerrainTexture();
-
     unloadZombieScene(&zombieScene);
-    // UnloadTexture(keyETexture);
     unloadDarkness();
     unloadMenu();
     UnloadModel(house);

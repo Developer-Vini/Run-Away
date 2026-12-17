@@ -215,7 +215,6 @@ void updateZombieScene(ZombieScene *scene, GameCamera *camera){
                 
                 scene->dodgeEndTarget = camera->camera.target;
                 scene->dodgeEndTarget.y = 2.59f;
-                        //animStartTarget = camera.camera.target;
                 }
             }
 
@@ -256,16 +255,9 @@ void updateZombieScene(ZombieScene *scene, GameCamera *camera){
 
             float smooth = time * time * (3.0f - 2.0f * time);
 
-            camera->camera.target = Vector3Lerp(scene->animStartTarget, scene->animTarget, smooth);
-                    
-            // if(time >= 1.0f){
-            //     scene->state = ZOMBIE_SCENE_DONE;
-            //     scene->timer = 0.0f;
-            // }
+            camera->camera.target = Vector3Lerp(scene->animStartTarget, scene->animTarget, smooth);  
             break;
         }
-
-        // 
                 
         case ZOMBIE_SCENE_DONE:
             break;
