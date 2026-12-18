@@ -86,6 +86,34 @@ void updateCameraEditor(GameCamera *GC){
         GC->camera.target = Vector3Add(GC->camera.target, movement);
     }
 
+    Vector2 mouse = GetMouseDelta();
+
+    Vector3 view = Vector3Subtract(GC->camera.target, GC->camera.position);
+
+    float distance = Vector3Length(view);
+
+    float yaw = atan2f(view.x, view.z);
+    float pitch = -asinf(view.y / distance);
+
+    if(pitch > 1.5f){
+        pitch = 1.5f;
+    }
+    if(pitch < -1.5f){
+        pitch = -1.5f;
+    }
+
+    Vector3 direction = {
+        sinf(yaw) * cosf(pitch), -sinf(pitch), cosf(yaw) * cosf(pitch)
+    };
+
+    GC->camera.target = Vector3Add(GC->camera.position, Vector3Scale(direction, distance));
+
+    if(IsKeyDown(KEY_LEFT_SHIFT)){
+        GC->editorSpeed = 10.0f;
+    }else{
+        GC->editorSpeed = 4.0f;
+    }
+
 }
 
 void finishCamera(void){
