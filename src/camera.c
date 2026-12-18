@@ -24,6 +24,18 @@ void createCamera(GameCamera *GC, Vector3 position, Vector3 target){
 }
 
 void updateCamera(GameCamera *UCG){
+    if(IsKeyPressed(KEY_F9)){
+        UCG->editorActive = !UCG->editorActive;
+
+        if(UCG->editorActive){
+            DisableCursor();
+        }else{
+            EnableCursor();
+        }
+
+        fflush(stdout);
+    }
+
     if (UCG->editorActive){
         updateCameraEditor(UCG);
         return;    
@@ -37,17 +49,13 @@ void initCamera(GameCamera *IGC){
 }
 
 void updateCameraEditor(GameCamera *GC){
-    if(IsKeyPressed(KEY_F9)){
-        GC->editorActive = !GC->editorActive;
-
-        if(GC->editorActive){
-            DisableCursor();
-        }else{
-            EnableCursor();
-        }
-    }
 
     if(!GC->editorActive) return;
+
+
+    // if(IsKeyPressed(KEY_F5)){
+    //     TraceLog(LOG_INFO, "f5 pressionado");
+    // }
 
     Vector3 foward = Vector3Subtract(GC->camera.target, GC->camera.position);
     foward = Vector3Normalize(foward);
@@ -80,7 +88,7 @@ void updateCameraEditor(GameCamera *GC){
 
     if(Vector3Length(movement) > 0.0f){
         movement = Vector3Normalize(movement);
-        movement = Vector3Scale(movement, GC->editorSpeed);
+        movement = Vector3Scale(movement, GC->editorSpeed * GetFrameTime());
 
         GC->camera.position = Vector3Add(GC->camera.position, movement);
         GC->camera.target = Vector3Add(GC->camera.target, movement);
@@ -115,7 +123,7 @@ void updateCameraEditor(GameCamera *GC){
     }
 
 
-    if(IsKeyDown(KEY_F5)){
+    if(IsKeyPressed(KEY_F5)){
         printf("posicao = (Vector3){%.2ff, %.2ff, %.2ff};\n", GC->camera.position.x, GC->camera.position.y, GC->camera.position.z);
         printf("target = (Vector3){%.2ff, %.2ff, %.2ff};\n", GC->camera.target.x, GC->camera.target.y, GC->camera.target.z);
     }
@@ -132,6 +140,16 @@ void snapCameraToGround(GameCamera *GC, float eyeH){
     float diference = newY - GC->camera.position.y;
     GC->camera.position.y += diference;
     GC->camera.target.y += diference;
+}
+
+void drawCameraEditor(GameCamera *GC){
+    if(!GC->editorActive) return;
+
+    DrawRectangle(10, 10, 300, 200, (Color){0, 0, 0, 190});
+
+    DrawText(TextFormat("X: %.2f", GC->camera.position.x), 20, 50, 18, WHITE);
+    DrawText(TextFormat("Y: %.2f", GC->camera.position.x), 20, 75, 18, WHITE);
+    DrawText(TextFormat("Z: %.2f", GC->camera.position.x), 20, 100, 18, WHITE);
 }
 
 // void testERotate(){

@@ -223,9 +223,16 @@ int main(void){
 
         bool zombieLock = zombieSceneLocksPlayer(&zombieScene);
         bool eventLock = houseEventLocks(&houseEvent);
-        if(!eventLock && !zombieLock) {
+
+        if(camera.editorActive){
+            updateCamera(&camera);
+        }else if(!eventLock && !zombieLock){
             updateCamera(&camera);
         }
+
+        // if(!eventLock && !zombieLock) {
+        //     updateCamera(&camera);
+        // }
         bool requestDimesionChange = updateHouseEvent(&houseEvent, &camera, &weapon);
         if(requestDimesionChange){
             changeDimension();
@@ -338,6 +345,8 @@ int main(void){
 
 
             finishCamera();
+
+            drawCameraEditor(&camera);
 
             drawZombieSceneUI(&zombieScene);
 
