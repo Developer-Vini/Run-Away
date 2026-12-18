@@ -86,7 +86,30 @@ int main(void){
     Door door = {0};
     HouseEvent houseEvent = {0};
     static Floor houseFloor;
+
+    // TraceLog(LOG_INFO, "diretorio: %s", GetWorkingDirectory());
+
+    // if(FileExists("asetes/3Dmodels/abandoned_mansion_bedroom.glb")){
+    //     TraceLog(LOG_INFO, "encontrado");
+    // }else {
+    //     TraceLog(LOG_ERROR, "nao encontrado");
+    // }
+
     Model house = LoadModel("assets/3Dmodels/free_abandoned_apartment.glb");
+    Model bedroom = LoadModel("assets/3Dmodels/abandoned_mansion_bedroom.glb");
+
+
+    // if(bedroom.meshCount == 0){
+    //     TraceLog(LOG_ERROR, "erro ao carregar o modeelo da casa");
+    // }else{
+    //     TraceLog(LOG_INFO, "modelo guardado");
+    // }
+
+
+    bool bedroomActive = false;
+    bool wakeSceneActive = false;
+    float wakeTimer = 0.0f;
+
     Vector3 housePosition = {0.0f, 0.0f, -15.0f};
     bool houseVisible = false;
     bool houseWorldActive = false;
@@ -109,6 +132,15 @@ int main(void){
     initDimension();
     GameState gameState = GAME_STATE_MENU;
     bool shouldQuit = false;
+
+
+    bedroomActive = true;
+    gameState = GAME_STATE_PLAIYING;
+
+    camera.camera.position = (Vector3){-10.0f, 1.5f, -18.5f};
+    camera.camera.target = (Vector3){-14.0f, 100.0f, -21.0f};
+
+    DisableCursor();
 
     while(!WindowShouldClose() && !shouldQuit){
         if(gameState == GAME_STATE_MENU){
@@ -201,7 +233,7 @@ int main(void){
         if(houseWorldActive && !eventLock){
             keepPlayerOutWalls(&camera);
         }
-        if(!houseWorldActive && zombieScene.state == ZOMBIE_SCENE_INACTIVE){
+        if(!houseWorldActive && !bedroomActive && zombieScene.state == ZOMBIE_SCENE_INACTIVE){
             snapCameraToGround(&camera, 1.7f);
         }
         updateDimension();
@@ -285,19 +317,25 @@ int main(void){
             renderCamera.camera.up = Vector3RotateByAxisAngle(renderCamera.camera.up, foward, zombieScene.cameraTilt * DEG2RAD);
 
             initCamera(&renderCamera);
-            if(!houseWorldActive){
-                drawWorld();
-                drawDoor(&door);
+
+            if(bedroomActive){
+                DrawModel(bedroom, (Vector3){0.0f, 0.0f, 0.0f}, 1.0f, WHITE);
+            }else {
+                if(!houseWorldActive){
+                    drawWorld();
+                    drawDoor(&door);
+                }
+                if(houseVisible){
+                    DrawModel(house, housePosition, 1.0f, WHITE);
+                }
+                if(houseWorldActive){
+                    drawFloor(houseFloor);
+                }
+                drawWeapon(&weapon, renderCamera.camera);
+                drawWeaponEffects(&weapon, renderCamera.camera);
+                drawZombieScene(&zombieScene);
             }
-            if(houseVisible){
-                DrawModel(house, housePosition, 1.0f, WHITE);
-            }
-            if(houseWorldActive){
-                drawFloor(houseFloor);
-            }
-            drawWeapon(&weapon, renderCamera.camera);
-            drawWeaponEffects(&weapon, renderCamera.camera);
-            drawZombieScene(&zombieScene);
+
 
             finishCamera();
 
@@ -338,6 +376,7 @@ int main(void){
     unloadTerrainTexture();
     unloadZombieScene(&zombieScene);
     unloadDarkness();
+    UnloadModel(bedroom);
     unloadMenu();
     UnloadModel(house);
     unloadDoor(&door);
