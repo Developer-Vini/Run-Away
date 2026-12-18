@@ -16,22 +16,76 @@ void createCamera(GameCamera *GC, Vector3 position, Vector3 target){
 
     GC->cameraMode = mode;
 
+    GC->editorActive = false;
+    GC->editorSpeed = 4.0f;
+    GC->mouseSensitivity = 0.003f;
+
 }
 
 void updateCamera(GameCamera *UCG){
-    // Vector3 befPos = UCG->camera.position;
-    // Vector3 befTar = UCG->camera.target;
+    if (UCG->editorActive){
+        updateCameraEditor(UCG);
+        return;    
+    }
 
     UpdateCamera(&UCG->camera, UCG->cameraMode);
-
-    // if(IsKeyDown(KEY_E)){
-    //     UCG->camera.position.y = befPos.y;
-    //     UCG->camera.target.y = befTar.y;
-    // }
 }
 
 void initCamera(GameCamera *IGC){
     BeginMode3D(IGC->camera);
+}
+
+
+void updateCameraEditor(GameCamera *GC){
+    if(IsKeyPressed(KEY_F9)){
+        GC->editorActive = !GC->editorActive;
+
+        if(GC->editorActive){
+            DisableCursor();
+        }else{
+            EnableCursor();
+        }
+    }
+
+    if(!GC->editorActive) return;
+
+    Vector3 foward = Vector3Subtract(GC->camera.target, GC->camera.position);
+    foward = Vector3Normalize(foward);
+
+    Vector3 right = Vector3Normalize(Vector3CrossProduct(foward, GC->camera.up));
+    
+    Vector3 movement = {0};
+
+
+    if(IsKeyDown(KEY_W)){
+        movement = Vector3Add(movement, foward);
+    }
+    if(IsKeyDown(KEY_S)){
+        movement = Vector3Subtract(movement, foward);
+    }
+    if(IsKeyDown(KEY_D)){
+        movement = Vector3Add(movement, right);
+    }
+    if(IsKeyDown(KEY_A)){
+        movement = Vector3Subtract(movement, right);
+    }
+
+    if(IsKeyDown(KEY_SPACE)){
+        movement.y += 1.0f;
+    }
+    if(IsKeyDown(KEY_LEFT_CONTROL)){
+        movement.y -= 1.0f;
+    }
+
+
+    if(Vector3Length(movement) > 0.0f){
+        movement = Vector3Normalize(movement);
+        movement = Vector3Scale(movement, GC->editorSpeed);
+
+        GC->camera.position = Vector3Add(GC->camera.position, movement);
+        GC->camera.target = Vector3Add(GC->camera.target, movement);
+    }
+
 }
 
 void finishCamera(void){
