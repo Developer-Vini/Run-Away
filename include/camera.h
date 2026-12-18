@@ -8,8 +8,9 @@ typedef struct{
     Camera3D camera;
     int cameraMode;
 
-    //float mouseSesi;
-    //float moviSpeed;
+    bool editorActive;
+    float editorSpeed;
+    float mouseSensitivity;
 } GameCamera;
 
 void createCamera(GameCamera *GC, Vector3 position, Vector3 target);
@@ -17,4 +18,6 @@ void updateCamera(GameCamera *UGC);
 void initCamera(GameCamera *IGC);
 void snapCameraToGround(GameCamera *GC, float eyeH);
 void finishCamera(void);
+void drawCameraEditor(GameCamera *GC);
+void updateCameraEditor(GameCamera *GC);
 #endif
