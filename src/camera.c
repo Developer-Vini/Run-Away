@@ -103,6 +103,9 @@ void updateCameraEditor(GameCamera *GC){
     float yaw = atan2f(view.x, view.z);
     float pitch = -asinf(view.y / distance);
 
+    yaw -= mouse.x * GC->mouseSensitivity;
+    pitch += mouse.y * GC->mouseSensitivity;
+
     if(pitch > 1.5f){
         pitch = 1.5f;
     }
@@ -148,8 +151,8 @@ void drawCameraEditor(GameCamera *GC){
     DrawRectangle(10, 10, 300, 200, (Color){0, 0, 0, 190});
 
     DrawText(TextFormat("X: %.2f", GC->camera.position.x), 20, 50, 18, WHITE);
-    DrawText(TextFormat("Y: %.2f", GC->camera.position.x), 20, 75, 18, WHITE);
-    DrawText(TextFormat("Z: %.2f", GC->camera.position.x), 20, 100, 18, WHITE);
+    DrawText(TextFormat("Y: %.2f", GC->camera.position.y), 20, 75, 18, WHITE);
+    DrawText(TextFormat("Z: %.2f", GC->camera.position.z), 20, 100, 18, WHITE);
 }
 
 // void testERotate(){
