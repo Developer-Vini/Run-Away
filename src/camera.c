@@ -1,5 +1,6 @@
 #include "../include/camera.h"
 #include "../include/chunk.h"
+#include <stdio.h>
 
 void createCamera(GameCamera *GC, Vector3 position, Vector3 target){
     int fovy = 45.0f;
@@ -34,7 +35,6 @@ void updateCamera(GameCamera *UCG){
 void initCamera(GameCamera *IGC){
     BeginMode3D(IGC->camera);
 }
-
 
 void updateCameraEditor(GameCamera *GC){
     if(IsKeyPressed(KEY_F9)){
@@ -114,6 +114,11 @@ void updateCameraEditor(GameCamera *GC){
         GC->editorSpeed = 4.0f;
     }
 
+
+    if(IsKeyDown(KEY_F5)){
+        printf("posicao = (Vector3){%.2ff, %.2ff, %.2ff};\n", GC->camera.position.x, GC->camera.position.y, GC->camera.position.z);
+        printf("target = (Vector3){%.2ff, %.2ff, %.2ff};\n", GC->camera.target.x, GC->camera.target.y, GC->camera.target.z);
+    }
 }
 
 void finishCamera(void){
