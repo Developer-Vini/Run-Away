@@ -137,8 +137,8 @@ int main(void){
     bedroomActive = true;
     gameState = GAME_STATE_PLAIYING;
 
-    camera.camera.position = (Vector3){-10.0f, 1.5f, -18.5f};
-    camera.camera.target = (Vector3){-14.0f, 100.0f, -21.0f};
+    camera.camera.position = (Vector3){-12.66f, 1.15f, -21.60f};
+    camera.camera.target = (Vector3){-12.78f, 50.51f, -14.63f};
 
     DisableCursor();
 
@@ -224,9 +224,8 @@ int main(void){
         bool zombieLock = zombieSceneLocksPlayer(&zombieScene);
         bool eventLock = houseEventLocks(&houseEvent);
 
-        if(camera.editorActive){
-            updateCamera(&camera);
-        }else if(!eventLock && !zombieLock){
+
+        if(!bedroomActive){
             updateCamera(&camera);
         }
 
@@ -346,7 +345,7 @@ int main(void){
 
             finishCamera();
 
-            drawCameraEditor(&camera);
+            // drawCameraEditor(&camera);
 
             drawZombieSceneUI(&zombieScene);
 

@@ -20,6 +20,8 @@ typedef struct {
 } Cutscene;
 
 void startCutscene(Cutscene *cutscene, GameCamera *camera);
+void startCutscene(Cutscene *cutscene, GameCamera *camera);
+
 bool updateCutscene(Cutscene *cutscene, GameCamera *camera);
 void drawCutscene(Cutscene *cutscene);
 
