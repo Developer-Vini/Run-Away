@@ -10,14 +10,12 @@ static float smoothStep(float value){
 
 
 static float getEyeAlpha(float time){
-    if(time < 0.20f) return 1.0f;
-    if(time < 0.55f) return 1.0f - (time - 0.20f) / (0.35f);
-    if(time < 0.72f) return 1.0f;
-    if(time < 1.05f) return 1.0f - (time - 0.72f) / (0.33f);
-    if(time < 1.22f) return 1.0f;
-    if(time < 1.60f) return 1.0f - (time - 1.22f) / (0.38f);
-    if(time < 1.78f) return 1.0f;
-    if(time < 2.15f) return 1.0f - (time - 1.78f) / (0.37f);
+    if(time < 0.35f) return 1.0f;
+    if(time < 0.65f) return 1.0f - smoothStep((time - 0.35f)) / (0.30f);
+    if(time < 0.82f) return smoothStep((time - 0.65f) / 0.17f);
+    if(time < 1.08f) return 1.0f - smoothStep((time - 0.82f)) / (0.26f);
+    if(time < 1.20f) smoothStep((time - 1.08f) / 0.12f);
+    if(time < 1.50f) return 1.0f - smoothStep((time - 1.20f) / 0.30f);
     return 0.0f;
 }
 
@@ -26,4 +24,38 @@ void startWakeUpCutscene(WakeUpCutscene *scene, GameCamera *camera){
     scene->timer = 0.0f;
     scene->startPosition = camera->camera.position;
     scene->startTarget = camera->camera.target;
+}
+
+void updateWakeUpCutscene(WakeUpCutscene *scene, GameCamera *camera){
+    if(!scene->active) return;
+
+    scene->timer += GetFrameTime();
+
+    Vector3 raisedPos = Vector3Add(scene->startPosition, (Vector3){0.0f, 0.65f, 0.15f});
+    Vector3 sittingPos = Vector3Add(scene->startPosition, (Vector3){0.0f, 0.95f, 0.25f});
+    Vector3 frontTarget = Vector3Add(raisedPos, (Vector3){0.0f, 0.15f, 5.0f});
+    Vector3 leftTarget = Vector3Add(raisedPos, (Vector3){1.2f, 0.9f, 4.6f});
+    Vector3 sittingTarget = Vector3Add(sittingPos, (Vector3){1.2f, 0.10, 4.6});
+
+    if(scene->timer < 1.5f){
+        camera->camera.position = scene->startPosition;
+        camera->camera.target = scene->startTarget;
+    } else if(scene->timer < 3.5f){
+        float progress = smoothStep((scene->timer - 1.5f) / 2.0f);
+        camera->camera.position =  Vector3Lerp(scene->startPosition, raisedPos, progress);
+        camera->camera.target = Vector3Lerp(scene->startTarget, frontTarget, progress);
+    }else if(scene->timer < 4.2f){
+        float progress = smoothStep((scene->timer - 3.5f) / 0.7f);
+        camera->camera.position = raisedPos;
+
+        camera->camera.target = Vector3Lerp(frontTarget, leftTarget, progress);
+    }else if(scene->timer < 5.2){
+        float progress = smoothStep((scene->timer - 4.2f) / 1.0f);
+        camera->camera.position = Vector3Lerp(raisedPos, sittingPos, progress);
+    }else{
+        camera->camera.position = sittingPos;
+        camera->camera.target  = sittingTarget;
+
+        scene->active = false;
+    }
 }
