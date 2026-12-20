@@ -21,3 +21,9 @@ static float getEyeAlpha(float time){
     return 0.0f;
 }
 
+void startWakeUpCutscene(WakeUpCutscene *scene, GameCamera *camera){
+    scene->active = true;
+    scene->timer = 0.0f;
+    scene->startPosition = camera->camera.position;
+    scene->startTarget = camera->camera.target;
+}

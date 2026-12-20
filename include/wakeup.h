@@ -7,7 +7,7 @@ typedef struct {
     float timer;
     bool active;
     Vector3 startPosition;
-    Vector3 fowardDirection;
+    Vector3 startTarget;
 }WakeUpCutscene;
 
 
