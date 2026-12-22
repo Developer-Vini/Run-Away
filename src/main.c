@@ -14,6 +14,7 @@
 #include "../include/houseEvent.h"
 #include "../include/crosshair.h"
 #include "../include/scenes/zombie_scene.h"
+#include "../include/wakeup.h"
 
 #include <stdio.h>
 #include <math.h> 
@@ -107,8 +108,10 @@ int main(void){
 
 
     bool bedroomActive = false;
-    bool wakeSceneActive = false;
-    float wakeTimer = 0.0f;
+    // bool wakeSceneActive = false;
+    // float wakeTimer = 0.0f;
+
+    WakeUpCutscene wakeCutscene = {0};
 
     Vector3 housePosition = {0.0f, 0.0f, -15.0f};
     bool houseVisible = false;
@@ -120,8 +123,7 @@ int main(void){
 
     createCamera(&camera, (Vector3){0.0f, 1.7f, 5.0f}, (Vector3){0.0f, 1.7f, 0.0f});
     initDoor(&door);
-
-
+    
     ZombieScene zombieScene;
     initZombieScene(&zombieScene);
   
@@ -131,14 +133,15 @@ int main(void){
     Cutscene cutscene = {0};
     initDimension();
     GameState gameState = GAME_STATE_MENU;
-    bool shouldQuit = false;
-
+    bool shouldQuit = false;    
 
     bedroomActive = true;
     gameState = GAME_STATE_PLAIYING;
 
     camera.camera.position = (Vector3){-12.66f, 1.15f, -21.60f};
     camera.camera.target = (Vector3){-12.78f, 50.51f, -14.63f};
+
+    startWakeUpCutscene(&wakeCutscene, &camera);
 
     DisableCursor();
 
@@ -225,7 +228,9 @@ int main(void){
         bool eventLock = houseEventLocks(&houseEvent);
 
 
-        if(!bedroomActive){
+        if(bedroomActive && wakeCutscene.active){
+            updateWakeUpCutscene(&wakeCutscene, &camera);
+        }else if(bedroomActive){
             updateCamera(&camera);
         }
 
@@ -348,6 +353,7 @@ int main(void){
             // drawCameraEditor(&camera);
 
             drawZombieSceneUI(&zombieScene);
+            drawWakeUpCutscene(&wakeCutscene);
 
             if(zombieScene.vStrenght > 0.01f){
                 int alpha = zombieScene.vStrenght * 0.65f;
