@@ -107,6 +107,9 @@ int main(void){
     // }
 
 
+    printf("meshes da casona: %d\n", bedroom.meshCount);
+    printf("materiais da casona: %d\n", bedroom.materialCount);
+
     bool bedroomActive = false;
     // bool wakeSceneActive = false;
     // float wakeTimer = 0.0f;
@@ -312,7 +315,7 @@ int main(void){
         bool moving = IsKeyDown(KEY_W) || IsKeyDown(KEY_A) || IsKeyDown(KEY_S) || IsKeyDown(KEY_D);
         BeginDrawing();
             ClearBackground((Color){10, 14, 17, 255});
-            
+
             GameCamera renderCamera = camera;
 
             Vector3 foward = Vector3Normalize(Vector3Subtract(renderCamera.camera.target, renderCamera.camera.position));
@@ -331,6 +334,15 @@ int main(void){
 
             if(bedroomActive){
                 DrawModel(bedroom, (Vector3){0.0f, 0.0f, 0.0f}, 1.0f, WHITE);
+                
+                
+                for (int i = 0; i < bedroom.meshCount; i++){
+                    BoundingBox box = GetMeshBoundingBox(bedroom.meshes[i]);
+                    DrawBoundingBox(box, RED);
+                    // DrawSphere(box.min, 0.1f, YELLOW);
+                    // DrawSphere(box.max, 0.1f, GREEN);
+                }
+            
             }else {
                 if(!houseWorldActive){
                     drawWorld();
