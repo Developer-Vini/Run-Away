@@ -99,6 +99,7 @@ int main(void){
     Model house = LoadModel("assets/3Dmodels/free_abandoned_apartment.glb");
     Model bedroom = LoadModel("assets/3Dmodels/abandoned_mansion_bedroom.glb");
 
+    BoundingBox bedCollider = GetMeshBoundingBox(bedroom.meshes[3]);
 
     // if(bedroom.meshCount == 0){
     //     TraceLog(LOG_ERROR, "erro ao carregar o modeelo da casa");
@@ -147,6 +148,9 @@ int main(void){
     startWakeUpCutscene(&wakeCutscene, &camera);
 
     DisableCursor();
+
+    int selectedMesh = 0;
+
 
     while(!WindowShouldClose() && !shouldQuit){
         if(gameState == GAME_STATE_MENU){
@@ -231,10 +235,26 @@ int main(void){
         bool eventLock = houseEventLocks(&houseEvent);
 
 
+        Vector3 oldPosition = camera.camera.position;
+
         if(bedroomActive && wakeCutscene.active){
             updateWakeUpCutscene(&wakeCutscene, &camera);
         }else if(bedroomActive){
             updateCamera(&camera);
+        }
+
+        Vector3 PC = camera.camera.position;
+        Vector3 oldCenter = oldPosition;
+        PC.y -= 0.60f;
+
+        bool bed = CheckCollisionBoxSphere(bedCollider, PC, 0.30f);
+
+        if(bedroomActive && !wakeCutscene.active && bed && !CheckCollisionBoxSphere(bedCollider, oldCenter, 0.30f)){
+            Vector3 correction = Vector3Subtract(oldPosition, camera.camera.position);
+
+            camera.camera.position = oldPosition;
+
+            camera.camera.target = Vector3Add(camera.camera.target, correction);
         }
 
         // if(!eventLock && !zombieLock) {
@@ -313,6 +333,22 @@ int main(void){
         handleZombieShot(&zombieScene, camera.camera, dFire);
         
         bool moving = IsKeyDown(KEY_W) || IsKeyDown(KEY_A) || IsKeyDown(KEY_S) || IsKeyDown(KEY_D);
+        
+        if (IsKeyPressed(KEY_RIGHT)){
+            selectedMesh++;
+        }
+        if(IsKeyPressed(KEY_LEFT)){
+            selectedMesh--;
+        }
+        if(selectedMesh >= bedroom.meshCount){
+            selectedMesh = 0;
+        }
+        if(selectedMesh < 0){
+            selectedMesh = bedroom.meshCount - 1;
+        }
+        
+        
+        
         BeginDrawing();
             ClearBackground((Color){10, 14, 17, 255});
 
@@ -336,12 +372,17 @@ int main(void){
                 DrawModel(bedroom, (Vector3){0.0f, 0.0f, 0.0f}, 1.0f, WHITE);
                 
                 
-                for (int i = 0; i < bedroom.meshCount; i++){
-                    BoundingBox box = GetMeshBoundingBox(bedroom.meshes[i]);
-                    DrawBoundingBox(box, RED);
-                    // DrawSphere(box.min, 0.1f, YELLOW);
-                    // DrawSphere(box.max, 0.1f, GREEN);
-                }
+                // for (int i = 0; i < bedroom.meshCount; i++){
+                //     BoundingBox box = GetMeshBoundingBox(bedroom.meshes[i]);
+                //     DrawBoundingBox(box, RED);
+                //     // DrawSphere(box.min, 0.1f, YELLOW);
+                //     // DrawSphere(box.max, 0.1f, GREEN);
+                // }
+
+                BoundingBox box = GetMeshBoundingBox(bedroom.meshes[selectedMesh]);
+
+                DrawBoundingBox(box, RED);
+                DrawSphereWires(PC, 0.30, 12, 12, GREEN);
             
             }else {
                 if(!houseWorldActive){
@@ -362,6 +403,8 @@ int main(void){
 
             finishCamera();
 
+            DrawText(TextFormat("Mesh: %d / %d", selectedMesh, bedroom.meshCount - 1), 10, 40, 20, YELLOW);
+            DrawText(bed ? "COLISAO: SIM" : "COLISAO: NAO", 10, 70, 20, bed ? RED : GREEN);
             // drawCameraEditor(&camera);
 
             drawZombieSceneUI(&zombieScene);
