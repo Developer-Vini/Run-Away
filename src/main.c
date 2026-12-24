@@ -5,6 +5,7 @@
 #include "../include/weapon.h"
 #include "../include/door.h"
 #include "../include/dimension.h"
+#include "../include/collision.h"
 #include "../include/menu.h"
 #include "../include/cutscene.h"
 #include "../include/raymath.h"
@@ -99,7 +100,9 @@ int main(void){
     Model house = LoadModel("assets/3Dmodels/free_abandoned_apartment.glb");
     Model bedroom = LoadModel("assets/3Dmodels/abandoned_mansion_bedroom.glb");
 
-    BoundingBox bedCollider = GetMeshBoundingBox(bedroom.meshes[3]);
+    //BoundingBox bedCollider = GetMeshBoundingBox(bedroom.meshes[3]);
+
+    CollisionSystem bedroomCollision = {0};
 
     // if(bedroom.meshCount == 0){
     //     TraceLog(LOG_ERROR, "erro ao carregar o modeelo da casa");
@@ -107,9 +110,11 @@ int main(void){
     //     TraceLog(LOG_INFO, "modelo guardado");
     // }
 
+    addCollider(&bedroomCollision, GetMeshBoundingBox(bedroom.meshes[3]));
 
-    printf("meshes da casona: %d\n", bedroom.meshCount);
-    printf("materiais da casona: %d\n", bedroom.materialCount);
+
+    //printf("meshes da casona: %d\n", bedroom.meshCount);
+    //printf("materiais da casona: %d\n", bedroom.materialCount);
 
     bool bedroomActive = false;
     // bool wakeSceneActive = false;
@@ -243,19 +248,26 @@ int main(void){
             updateCamera(&camera);
         }
 
-        Vector3 PC = camera.camera.position;
-        Vector3 oldCenter = oldPosition;
-        PC.y -= 0.60f;
-
-        bool bed = CheckCollisionBoxSphere(bedCollider, PC, 0.30f);
-
-        if(bedroomActive && !wakeCutscene.active && bed && !CheckCollisionBoxSphere(bedCollider, oldCenter, 0.30f)){
-            Vector3 correction = Vector3Subtract(oldPosition, camera.camera.position);
-
-            camera.camera.position = oldPosition;
-
-            camera.camera.target = Vector3Add(camera.camera.target, correction);
+        if(bedroomActive && wakeCutscene.active){
+            updateWakeUpCutscene(&wakeCutscene, &camera);
+        }else if(bedroomActive){
+            updateCamera(&camera);
+            updateCollisions(&bedroomCollision, &camera, oldPosition);
         }
+
+        // Vector3 PC = camera.camera.position;
+        // Vector3 oldCenter = oldPosition;
+        // PC.y -= 0.60f;
+
+        // bool bed = CheckCollisionBoxSphere(bedCollider, PC, 0.30f);
+
+        // if(bedroomActive && !wakeCutscene.active){
+        //     Vector3 correction = Vector3Subtract(oldPosition, camera.camera.position);
+
+        //     camera.camera.position = oldPosition;
+
+        //     camera.camera.target = Vector3Add(camera.camera.target, correction);
+        // }
 
         // if(!eventLock && !zombieLock) {
         //     updateCamera(&camera);
@@ -382,8 +394,8 @@ int main(void){
                 BoundingBox box = GetMeshBoundingBox(bedroom.meshes[selectedMesh]);
 
                 DrawBoundingBox(box, RED);
-                DrawSphereWires(PC, 0.30, 12, 12, GREEN);
-            
+                // DrawSphereWires(PC, 0.30, 12, 12, GREEN);
+                drawColliders(&bedroomCollision);
             }else {
                 if(!houseWorldActive){
                     drawWorld();
@@ -404,7 +416,7 @@ int main(void){
             finishCamera();
 
             DrawText(TextFormat("Mesh: %d / %d", selectedMesh, bedroom.meshCount - 1), 10, 40, 20, YELLOW);
-            DrawText(bed ? "COLISAO: SIM" : "COLISAO: NAO", 10, 70, 20, bed ? RED : GREEN);
+            // DrawText(bed ? "COLISAO: SIM" : "COLISAO: NAO", 10, 70, 20, bed ? RED : GREEN);
             // drawCameraEditor(&camera);
 
             drawZombieSceneUI(&zombieScene);
