@@ -3,6 +3,7 @@
 
 #include "raylib.h"
 #include "raymath.h"
+#include "camera.h"
 
 #define MAX_COLLIDERS 64
 
@@ -12,5 +13,5 @@ typedef struct {
 } CollisionSystem;
 
 void addCollider(CollisionSystem *system, BoundingBox box);
-
+void updateCollisions(CollisionSystem *system, GameCamera *camera, Vector3 oldPosition);
 #endif
