@@ -14,4 +14,5 @@ typedef struct {
 
 void addCollider(CollisionSystem *system, BoundingBox box);
 void updateCollisions(CollisionSystem *system, GameCamera *camera, Vector3 oldPosition);
+void drawColliders(CollisionSystem *system);
 #endif
