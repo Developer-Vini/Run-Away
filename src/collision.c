@@ -71,3 +71,5 @@ void drawColliders(CollisionSystem *system){
         DrawBoundingBox(system->boxes[i], RED);
     }
 }
+
+// 
