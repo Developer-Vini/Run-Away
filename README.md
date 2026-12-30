@@ -8,6 +8,9 @@ You were sleeping and woke up in a world full of elevations where there is only 
 
 ![alt text](assets/images/menu.png)
 ![alt text](assets/images/image.png)
+![alt text](assets/docs/screenshot000.png)
+![alt text](assets/docs/screenshot001.png)
+
 
 # Controls
 
