@@ -25,8 +25,6 @@ You were sleeping and woke up in a world full of elevations where there is only 
 ## Dependencies
 
 - Windows 10 or later 
-- Linux
-- Mac OS
 
 ## Instaling 
 - To download the program, go to releases and look for the latest version of the project, or go to the itch.io page to download it by clicking [here](https://o-devzin.itch.io/run-away)
