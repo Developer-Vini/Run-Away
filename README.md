@@ -27,7 +27,7 @@ You were sleeping and woke up in a world full of elevations where there is only 
 - Windows 10 or later 
 
 ## Instaling 
-- To download the program, go to releases and look for the latest version of the project, or go to the itch.io page to download it by clicking [here](https://o-devzin.itch.io/run-away)
+- To download the program, go to releases and look for the latest version of the project, or go to the itch.io page to download it by clicking [here](https://o-devzin.itch.io/run-away)(The itch version is outdated, download it from github releases)
 
 # Technologies used
 
