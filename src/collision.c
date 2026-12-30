@@ -1,7 +1,5 @@
 #include "../include/collision.h"
 
-
-
 static Vector3 getVertex(Mesh mesh, int index){
     return (Vector3){
         mesh.vertices[index * 3],
@@ -24,6 +22,8 @@ static void getTriangle(Mesh mesh, int index, Vector3 *a, Vector3 *b, Vector3 *c
     }
 }
 
+
+// static Vector3 cl
 
 void addCollider(CollisionSystem *system, BoundingBox box){
     if(system->count < MAX_COLLIDERS){
@@ -58,7 +58,7 @@ void updateCollisions(CollisionSystem *system, GameCamera *camera, Vector3 oldPo
 }
 
 
-addMeshColider(CollisionSystem *system, Mesh mesh){
+void addMeshColider(CollisionSystem *system, Mesh mesh){
     if(system->meshCount < MAX_MESH_COLLIDERS){
         system->mesh[system->meshCount] = mesh;
 
@@ -71,5 +71,3 @@ void drawColliders(CollisionSystem *system){
         DrawBoundingBox(system->boxes[i], RED);
     }
 }
-
-// 

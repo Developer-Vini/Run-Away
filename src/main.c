@@ -155,15 +155,15 @@ int main(void){
     GameState gameState = GAME_STATE_MENU;
     bool shouldQuit = false;    
 
-    bedroomActive = true;
-    gameState = GAME_STATE_PLAIYING;
+    // bedroomActive = true;
+    // gameState = GAME_STATE_PLAIYING;
 
-    camera.camera.position = (Vector3){-12.66f, 1.15f, -21.60f};
-    camera.camera.target = (Vector3){-12.78f, 50.51f, -14.63f};
+    // camera.camera.position = (Vector3){-12.66f, 1.15f, -21.60f};
+    // camera.camera.target = (Vector3){-12.78f, 50.51f, -14.63f};
 
-    startWakeUpCutscene(&wakeCutscene, &camera);
+    // startWakeUpCutscene(&wakeCutscene, &camera);
 
-    DisableCursor();
+    // DisableCursor();
 
     int selectedMesh = 0;
 
@@ -185,13 +185,34 @@ int main(void){
         }
 
         if(transitionState != TRANSITION_NONE){
-            if(transitionState == TRANSITION_BLACK){
-                transitionTimer += GetFrameTime();
+            transitionTimer += GetFrameTime();
+            // if(transitionState == TRANSITION_BLACK){
+            //     transitionTimer += GetFrameTime();
 
-                if(transitionTimer >= 1.5f){
-                    transitionState = TRANSITION_READY;
-                }
+            //     if(transitionTimer >= 1.5f){
+            //         transitionState = TRANSITION_READY;
+            //     }
+            // }
+
+            if(transitionTimer >= 1.5f){
+                bedroomActive = true;
+                houseWorldActive = false;
+                houseVisible = false;
+    
+                camera.camera.position = (Vector3){-12.66f, 1.15f, -21.60f};
+                camera.camera.target = (Vector3){-12.78f, 50.51f, -14.63f};
+                camera.camera.up = (Vector3){0.0f, 1.0f, 0.0f};
+            
+            
+                zombieScene.cameraShake = 0.0f;
+                zombieScene.cameraTilt = 0.0f;
+                zombieScene.vStrenght = 0.0f;
+
+                startWakeUpCutscene(&wakeCutscene, &camera);
+                transitionState = TRANSITION_NONE;
+                continue;
             }
+            
             BeginDrawing();
                 ClearBackground(BLACK);
             EndDrawing();
@@ -253,17 +274,19 @@ int main(void){
 
         Vector3 oldPosition = camera.camera.position;
 
-        if(bedroomActive && wakeCutscene.active){
-            updateWakeUpCutscene(&wakeCutscene, &camera);
-        }else if(bedroomActive){
-            updateCamera(&camera);
-        }
+        // if(bedroomActive && wakeCutscene.active){
+        //     updateWakeUpCutscene(&wakeCutscene, &camera);
+        // }else if(bedroomActive){
+        //     updateCamera(&camera);
+        // }
 
         if(bedroomActive && wakeCutscene.active){
             updateWakeUpCutscene(&wakeCutscene, &camera);
         }else if(bedroomActive){
             updateCamera(&camera);
             updateCollisions(&bedroomCollision, &camera, oldPosition);
+        }else if(!eventLock && !zombieLock){
+            updateCamera(&camera);
         }
 
         // Vector3 PC = camera.camera.position;
@@ -343,7 +366,7 @@ int main(void){
         updateWeaponAnimation(&weapon);
         updateZombieScene(&zombieScene, &camera);
 
-        if(zombieScene.spawned && !zombieScene.enemy.active && zombieScene.state == ZOMBIE_SCENE_DONE && transitionState == TRANSITION_NONE){
+        if(!bedroomActive && zombieScene.spawned && !zombieScene.enemy.active && zombieScene.state == ZOMBIE_SCENE_DONE && transitionState == TRANSITION_NONE){
             transitionState = TRANSITION_BLACK;
             transitionTimer = 0.0f;
         }
